@@ -1,0 +1,31 @@
+{
+  "name": "G-Race — Top-Down Formula Racing",
+  "short_name": "G-Race",
+  "description": "A top-down, single-screen Formula racing game in the browser with 8 Grand Prix circuit layouts, dynamic weather, pit stops, championships and a track editor.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1a2029",
+  "theme_color": "#1a2029",
+  "categories": ["games", "racing", "sports"],
+  "icons": [
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
