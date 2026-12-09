@@ -6,6 +6,8 @@ A top-down, single-screen Formula racing game that runs in the browser. No insta
 
 **Play:** https://antodippo.com/g-race/
 
+<p align="center"><a href="https://antodippo.com/g-race/"><img src="screenshot.png" alt="G-Race gameplay showing ten Formula cars racing top-down around a Grand Prix circuit"></a></p>
+
 ## Features
 
 - Eight circuits traced from real Grand Prix track outlines: Bahrain, Sepang, Monaco, Silverstone, Hungaroring, Spa, Monza and Interlagos
@@ -14,7 +16,7 @@ A top-down, single-screen Formula racing game that runs in the browser. No insta
 - Weather drawn per race (dry, wet or changeable), wet and dry tyres, and wind at Bahrain
 - Fuel, tyre wear, car damage, pit stops and slipstreaming
 - Championship mode with qualifying, F1-style points, a fastest-lap point, team standings and a season summary
-- Team editor (livery and setup) and track editor, saved in the browser, with share codes
+- Team editor (livery and setup) and track editor, saved in the browser, with shareable links and codes
 
 ## Controls
 
@@ -32,13 +34,15 @@ On a phone, on-screen pedals appear during the race.
 
 ## Running locally
 
-Open `index.html` in a browser. Fonts load from Google Fonts; everything else is in the file.
+Open `index.html` in a browser. The `Saira` and `Saira Condensed` fonts are self-hosted in `fonts/`, so running locally makes zero external network requests (serve the directory over HTTP to enable offline PWA installation).
 
 ## License
 
 MIT, see [LICENSE](LICENSE).
 
 ## Credits
+
+Typography uses [Saira and Saira Condensed](https://github.com/Omnibus-Type/Saira) by Omnibus-Type, licensed under the [SIL Open Font License 1.1](fonts/OFL.txt).
 
 Circuit outlines are derived from [f1-circuits](https://github.com/bacinger/f1-circuits) by Tomislav Bacinger, used under the MIT License:
 
