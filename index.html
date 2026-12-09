@@ -8,6 +8,12 @@
 <style>html{color-scheme:dark}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>G-Race</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&family=Saira:wght@400;500;600&display=swap">
+<script>
+try{if(/(^|\.)antodippo\.com$/.test(location.hostname)&&!localStorage.getItem('kgp.noanalytics')){
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(function(){var q=function(){(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r)},d=function(){window.requestIdleCallback?requestIdleCallback(q,{timeout:3e3}):setTimeout(q,1)};"complete"===t.readyState?d():addEventListener("load",d,{once:!0})})());var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init('phc_AX2sUJcTdCPHRKfPYTeusNCmNgjzBg49MXNNC7eULaip',{api_host:'https://eu.i.posthog.com',defaults:'2026-08-30',cookieless_mode:'always',person_profiles:'never',autocapture:false,rageclick:false,capture_pageview:true,capture_pageleave:true,disable_session_recording:true,disable_surveys:true,capture_heatmaps:false,capture_dead_clicks:false,capture_performance:false,capture_exceptions:false,advanced_disable_feature_flags:true});
+}}catch(_){}
+</script>
 <style>
 /* Layout: a pit-board. Garage screen picks track + car, race screen is one fixed overhead view with a timing tower beside it. */
 :root{
@@ -418,8 +424,31 @@ function drawCar(g,s,alt,wt){
   if(alt&&s.body!=='formula'){const x=s.body==='mini'?4.2:6.2;g.fillStyle='#f4f4ee';g.fillRect(x,-4.3,2.4,8.6);g.fillStyle='#17181c';g.fillRect(x,-.6,2.4,1.2);}
 }
 
-/* ---------- prefs ---------- */
+/* ---------- prefs & analytics ---------- */
 const store={get(k,d){try{const v=localStorage.getItem('kgp.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('kgp.'+k,JSON.stringify(v))}catch(e){}}};
+const BEACON={transport:'sendBeacon',send_instantly:true};
+const track=(ev,p,o)=>{try{window.posthog&&(o?window.posthog.capture(ev,p,o):window.posthog.capture(ev,p))}catch(_){}};
+const SESS={races:0,done:0,champs:0,champDone:0,trackEdits:0,carEdits:0,activeMs:0,visAt:document.hidden?0:performance.now(),sent:false,flushes:0};
+const trackId=T=>T.custom?'custom':T.id;
+const raceMode=g=>g.test?'test':g.quali?'quali':CH?'champ':'single';
+let ceDirty=null, flushCarEdit=()=>{};
+function flushSession(){
+  flushCarEdit(BEACON);
+  if(SESS.sent)return;
+  if(SESS.visAt){SESS.activeMs+=performance.now()-SESS.visAt;SESS.visAt=0;}
+  const hasAct=SESS.races||SESS.done||SESS.champs||SESS.champDone||SESS.trackEdits||SESS.carEdits;
+  if(SESS.flushes>0&&SESS.activeMs<1000&&!hasAct){SESS.activeMs=0;SESS.sent=true;return;}
+  SESS.sent=true;SESS.flushes++;
+  track('session_end',{active_s:Math.round(SESS.activeMs/1000),races_started:SESS.races,races_finished:SESS.done,champs_started:SESS.champs,champs_finished:SESS.champDone,track_edits:SESS.trackEdits,car_edits:SESS.carEdits},BEACON);
+  SESS.races=SESS.done=SESS.champs=SESS.champDone=SESS.trackEdits=SESS.carEdits=SESS.activeMs=0;
+}
+function resumeSession(){
+  SESS.sent=false;
+  if(!document.hidden&&!SESS.visAt)SESS.visAt=performance.now();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSession();else resumeSession();});
+addEventListener('pagehide',flushSession);
+addEventListener('pageshow',e=>{if(e.persisted)resumeSession();});
 /* ---------- saved edits: teams, custom tracks, season ---------- */
 const cleanName=(v,n)=>String(v==null?'':v).replace(/[^\w .'\-]/g,'').trim().slice(0,n);
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -494,12 +523,16 @@ function renderCarList(){
     const bar=(v,a,z)=>`<span class="bar"><i style="width:${Math.round(clamp((v-a)/(z-a),.06,1)*100)}%"></i></span>`;
     b.innerHTML=`<canvas width="320" height="110"></canvas><div class="meta"><h3>${s.name}</h3><small>Team-mate: ${s.drivers[1].name}</small><div class="bars"><span>Speed</span>${bar(s.top,RNG.top[0],RNG.top[1])}<span>Accel</span>${bar(s.power,RNG.power[0],RNG.power[1])}<span>Grip</span>${bar(s.lat,RNG.lat[0],RNG.lat[1])}</div></div>`;
     const g=b.firstChild.getContext('2d');g.translate(160,55);g.scale(6.5,6.5);g.rotate(-.12);g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(.6,1.2,13,5.4,0,0,TAU);g.fill();drawCar(g,s);
-    b.onclick=()=>{sel.car=i;store.set('car',i);press(cl,i);$('editCarBtn').textContent='Edit '+CARS[i].name;if(!$('carEd').hidden)ceOpen();};cl.appendChild(b);
+    b.onclick=()=>{if(sel.car!==i)flushCarEdit();sel.car=i;store.set('car',i);press(cl,i);$('editCarBtn').textContent='Edit '+CARS[i].name;if(!$('carEd').hidden)ceOpen();};cl.appendChild(b);
   });
   press(cl,sel.car);$('editCarBtn').textContent='Edit '+CARS[sel.car].name;
 }
 /* car editor */
 const CE={top:'ceTop',power:'cePow',lat:'ceLat'};
+flushCarEdit=o=>{
+  if(!ceDirty)return;const id=ceDirty,e=teamEdits[id];ceDirty=null;if(!e)return;
+  SESS.carEdits++;track('car_edit',{car:id,top:e.top,power:e.power,lat:e.lat},o);
+};
 function cePts(){const used=SETUP.reduce((a,k)=>a+ +$(CE[k]).value,0);$('cePts').textContent='Setup points left: '+Math.max(0,budgetOf(sel.car)-used)+' of '+budgetOf(sel.car);}
 function ceOpen(){const s=CARS[sel.car];$('ceName').value=s.name;$('ceBody').value=s.color;$('ceWing').value=s.dark;$('ceTrim').value=s.trim;$('ceHelm').value=s.helmet||'#f4c63d';
   for(const k of SETUP)$(CE[k]).value=Math.round(norm(k,s[k])*100);cePts();}
@@ -508,6 +541,7 @@ function ceChange(ev){
   if(t&&ids.includes(t.id)){const others=ids.filter(x=>x!==t.id).reduce((a,x)=>a+ +$(x).value,0),max=Math.max(0,budgetOf(sel.car)-others);if(+t.value>max)t.value=max;}
   const s=CARS[sel.car];
   teamEdits[s.id]={name:$('ceName').value,color:$('ceBody').value,dark:$('ceWing').value,trim:$('ceTrim').value,helmet:$('ceHelm').value,top:+$('ceTop').value,power:+$('cePow').value,lat:+$('ceLat').value};
+  ceDirty=s.id;
   applyTeam(sel.car,teamEdits[s.id]);store.set('teams',teamEdits);renderCarList();cePts();
 }
 function buildGarage(){
@@ -519,19 +553,19 @@ function buildGarage(){
   ['Single race','Championship'].forEach((n,i)=>{const b=document.createElement('button');b.id='mode-'+i;b.textContent=n;b.onclick=()=>{sel.mode=i;store.set('mode',i);press(ms,i);updateTracks()};ms.appendChild(b)});
   const qs=$('qualSeg');['Off','On'].forEach((n,i)=>{const b=document.createElement('button');b.id='qual-'+i;b.textContent=n;b.onclick=()=>{sel.quali=i;store.set('quali',i);press(qs,i)};qs.appendChild(b)});press(qs,sel.quali);
   press(ms,sel.mode);press(ls,LAPS.indexOf(sel.laps));press(dsg,sel.diff);
-  $('editCarBtn').onclick=()=>{const p=$('carEd');p.hidden=!p.hidden;if(!p.hidden)ceOpen();};
+  $('editCarBtn').onclick=()=>{const p=$('carEd');p.hidden=!p.hidden;if(!p.hidden){ceOpen();track('car_editor_open',{car:CARS[sel.car].id});}else flushCarEdit();};
   for(const id of['ceName','ceBody','ceWing','ceTrim','ceHelm','ceTop','cePow','ceLat'])$(id).addEventListener('input',ceChange);
-  $('ceReset').onclick=()=>{const s=CARS[sel.car];delete teamEdits[s.id];applyTeam(sel.car,null);store.set('teams',teamEdits);renderCarList();ceOpen();$('ceMsg').textContent='Back to the factory car.';};
-  $('ceCopy').onclick=()=>{const s=CARS[sel.car];copyText($('ceCode'),'KGP-CAR:'+enc({name:s.name,color:s.color,dark:s.dark,trim:s.trim,helmet:s.helmet,top:Math.round(norm('top',s.top)*100),power:Math.round(norm('power',s.power)*100),lat:Math.round(norm('lat',s.lat)*100)}),$('ceMsg'));};
+  $('ceReset').onclick=()=>{const s=CARS[sel.car];ceDirty=null;delete teamEdits[s.id];applyTeam(sel.car,null);store.set('teams',teamEdits);renderCarList();ceOpen();$('ceMsg').textContent='Back to the factory car.';track('car_reset',{car:s.id});};
+  $('ceCopy').onclick=()=>{flushCarEdit();const s=CARS[sel.car];copyText($('ceCode'),'KGP-CAR:'+enc({name:s.name,color:s.color,dark:s.dark,trim:s.trim,helmet:s.helmet,top:Math.round(norm('top',s.top)*100),power:Math.round(norm('power',s.power)*100),lat:Math.round(norm('lat',s.lat)*100)}),$('ceMsg'));track('car_share',{car:s.id});};
   $('ceLoad').onclick=()=>{const o=dec($('ceCode').value,'KGP-CAR:');if(!o){$('ceMsg').textContent='That is not a car code. It should start with KGP-CAR:';return;}
-    const s=CARS[sel.car];teamEdits[s.id]=o;applyTeam(sel.car,o);store.set('teams',teamEdits);renderCarList();ceOpen();$('ceMsg').textContent='Car loaded onto '+CARS[sel.car].name+'.';};
-  $('newTrackBtn').onclick=()=>edOpen(OVAL());
-  $('editTrackBtn').onclick=()=>{const T=BUILT[sel.track];
+    const s=CARS[sel.car];ceDirty=null;teamEdits[s.id]=o;applyTeam(sel.car,o);store.set('teams',teamEdits);renderCarList();ceOpen();$('ceMsg').textContent='Car loaded onto '+CARS[sel.car].name+'.';SESS.carEdits++;track('car_load',{car:s.id});};
+  $('newTrackBtn').onclick=()=>{flushCarEdit();track('track_editor_open',{source:'new'});edOpen(OVAL());};
+  $('editTrackBtn').onclick=()=>{flushCarEdit();const T=BUILT[sel.track];track('track_editor_open',{source:T.custom?'custom':'copy',track:trackId(T)});
     edOpen(T.custom?customs.find(c=>c.id===T.id):{name:T.name+' copy',width:T.width,theme:T.theme,grip:T.grip,wear:T.wear,rain:T.wx[0]>=1?0:T.wx[0]<.4?2:1,pit:T.pit,pts:T.pts});};
   $('delTrackBtn').onclick=()=>{const T=BUILT[sel.track];if(!T.custom)return;
     if(!delArm){delArm=true;$('delTrackBtn').textContent='Really delete '+T.name+'?';return;}
     customs=customs.filter(c=>c.id!==T.id);season=season.filter(id=>id!==T.id);if(!season.length)season=TRACKS.map(t=>t.id);
-    store.set('tracks',customs);store.set('season',season);rebuild();sel.track=0;store.set('track',0);renderTrackList();};
+    store.set('tracks',customs);store.set('season',season);rebuild();sel.track=0;store.set('track',0);renderTrackList();track('track_delete');};
 }
 
 
@@ -576,6 +610,7 @@ const pristine={};
 
 function show(v){for(const id of['garage','race','results','editor'])$(id).hidden=id!==v;document.body.classList.toggle('racing',v==='race');}
 function startRace(opt){
+  flushCarEdit();
   const test=!!(opt&&opt.test);if(test)CH=null;
   const quali=!test&&!!CH&&CH.phase==='quali';
   const T=test?opt.T:BUILT[CH?CH.tracks[CH.round]:sel.track];if(test)delete pristine[T.id];
@@ -599,6 +634,8 @@ function startRace(opt){
   G={T,layer,lg,cars,wind,me:cars.find(c=>c.me),test,quali,laps:test?99:quali?3:sel.laps,diff:DIFFS[sel.diff].m,D:DIFFS[sel.diff],state:'count',cd:3.4,lit:0,t:0,endT:0,wrong:0,parts:[],hitT:0,paused:false,
     rain,wet,rv:rain?1:0,pat,wxC,surf:T.grip,brk:T.grip,note:'',noteT:0};
   for(const c of cars)c.wetT=wet>.5;
+  if(!test&&!quali)SESS.races++;
+  track('race_start',{mode:raceMode(G),track:trackId(T),car:CARS[sel.car].id,diff:G.D.id,laps:G.laps,weather:pat,round:CH?CH.round+1:0});
   G.note='FORECAST: '+(pat==='dry'?'DRY ALL RACE':pat==='wet'?'WET ALL RACE':'CHANGEABLE, '+(rain?'WET START':'DRY START'));G.noteT=4;
   $('pauseBtn').textContent='Pause';$('quitBtn').textContent=test?'Editor':'Garage';
   $('towerTitle').textContent=(quali?'Qualifying · ':'')+(CH?'Round '+(CH.round+1)+' of '+CH.tracks.length+' · ':'')+T.name;
@@ -747,6 +784,8 @@ function finish(){
   const old=store.get('best.'+T.id,null);
   if(m.best!=null&&(old==null||m.best<old)){store.set('best.'+T.id,m.best);const e=document.querySelector(`[data-best="${T.id}"]`);if(e)e.textContent=fmt(m.best);}
   let fl=null;for(const c of G.cars)if(c.best!=null&&(!fl||c.best<fl.best))fl=c;
+  if(!G.test&&!G.quali)SESS.done++;
+  track('race_finish',{mode:raceMode(G),track:trackId(T),car:m.spec.id,diff:G.D.id,laps:G.laps,pos,won:pos===1?1:0,stops:m.stops,duration_s:Math.round(G.t),best_lap_s:m.best!=null?+m.best.toFixed(2):null,round:CH?CH.round+1:0});
   const ord=['','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'];
   let title=(pos===1?'You win ':'You finish ')+`<span>${pos===1?T.name:ord[pos]}</span>`;
   if(G.quali){CH.grid=r.map(c=>c.id);CH.phase='race';$('resTable').className='nopts';$('champBox').hidden=true;
@@ -776,7 +815,9 @@ function finish(){
       const ab=t=>AB[t.id]||t.name.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase();
       $('sumHead').innerHTML='<tr><th>Pos</th><th>Driver</th>'+CH.results.map(x=>{const t=BUILT[x.t];return `<th title="${t.name}">${ab(t)}</th>`}).join('')+'<th>Pts</th></tr>';
       $('sumBody').innerHTML=st.map((e,i)=>`<tr class="${e.c.me?'me':''}"><td>${i+1}</td><td><i style="background:${e.c.spec.color}"></i>${e.c.name}${e.c.mate?'<small>team-mate</small>':''}</td>`+
-        CH.results.map(x=>{const q=x.pos[e.c.id];return `<td class="${q<=3?'p'+q:q>8?'out':''}">${q}${x.fl===e.c.id?'<sup>FL</sup>':''}</td>`}).join('')+`<td><b>${e.p}</b></td></tr>`).join('');}
+        CH.results.map(x=>{const q=x.pos[e.c.id];return `<td class="${q<=3?'p'+q:q>8?'out':''}">${q}${x.fl===e.c.id?'<sup>FL</sup>':''}</td>`}).join('')+`<td><b>${e.p}</b></td></tr>`).join('');
+      const cPos=st.findIndex(e=>e.c.me)+1;SESS.champDone++;
+      track('champ_finish',{rounds:nAll,quali:CH.quali,car:m.spec.id,diff:G.D.id,laps:sel.laps,pos:cPos,pts:CH.pts[m.id]||0,won:cPos===1?1:0});}
     if(CH.done)title=st[0].c.me?'You are <span>champion</span>':`${st[0].c.name} takes the <span>title</span>`;
     $('againBtn').textContent=CH.done?'New championship':'Next round: '+BUILT[CH.tracks[CH.round]].name;
   }else $('againBtn').textContent='Race again';
@@ -856,9 +897,11 @@ for(const b of $('pad').querySelectorAll('button')){
   for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>set(0));
   b.addEventListener('contextmenu',e=>e.preventDefault());
 }
-function restart(){startRace(G&&G.test?{T:G.T,test:true}:undefined);}
-function toGarage(){cancelAnimationFrame(raf);CH=null;const t=G&&G.test;if(G)G.test=false;show(t?'editor':'garage');audioFrame();if(t)edDraw();else renderTrackList();}
-$('startBtn').onclick=()=>{audioInit();CH=sel.mode?newCH():null;startRace()};$('againBtn').onclick=()=>{audioInit();if(CH&&CH.done)CH=newCH();startRace()};
+function trackQuit(reason){if(G&&!$('race').hidden&&G.state!=='done')track('race_quit',{reason,mode:raceMode(G),track:trackId(G.T),car:G.me.spec.id,diff:G.D.id,laps_done:G.me.laps,laps:G.laps,duration_s:Math.round(G.t)});}
+function startChamp(){CH=newCH();SESS.champs++;track('champ_start',{rounds:CH.tracks.length,quali:CH.quali,car:CARS[sel.car].id,diff:DIFFS[sel.diff].id,laps:sel.laps});}
+function restart(){trackQuit('restart');startRace(G&&G.test?{T:G.T,test:true}:undefined);}
+function toGarage(){trackQuit('quit');cancelAnimationFrame(raf);CH=null;const t=G&&G.test;if(G)G.test=false;show(t?'editor':'garage');audioFrame();if(t)edDraw();else renderTrackList();}
+$('startBtn').onclick=()=>{audioInit();if(sel.mode)startChamp();else CH=null;startRace()};$('againBtn').onclick=()=>{audioInit();if(CH&&CH.done)startChamp();startRace()};
 const sndLabel=()=>{$('sndBtn').textContent=A.on?'Sound on':'Sound off'};sndLabel();
 $('sndBtn').onclick=()=>{A.on=!A.on;store.set('snd',A.on);audioInit();if(A.master)A.master.gain.value=A.on?.6:0;sndLabel();$('sndBtn').blur()};$('restartBtn').onclick=()=>{restart();$('restartBtn').blur()};
 $('quitBtn').onclick=toGarage;$('backBtn').onclick=toGarage;
@@ -945,16 +988,17 @@ $('edTplBtn').onclick=()=>{const v=$('edTpl').value,T=BUILT.find(t=>t.id===v),d=
 $('edStartBtn').onclick=()=>{ED.mode=ED.mode==='start'?null:'start';edRefresh();};
 $('edRevBtn').onclick=()=>{const P=ED.def.pts;ED.def.pts=[P[0],...P.slice(1).reverse()];ED.sel=-1;edRefresh();};
 $('edDelBtn').onclick=()=>edDelete(ED.sel);
-$('edSave').onclick=()=>{if(ED.issues.length)return;const d=ED.def;if(!d.id)d.id='c'+Date.now().toString(36);
+$('edSave').onclick=()=>{if(ED.issues.length)return;const d=ED.def,isNew=!d.id;if(isNew)d.id='c'+Date.now().toString(36);
   const copy=cleanTrack(d),k=customs.findIndex(c=>c.id===d.id);if(k<0)customs.push(copy);else customs[k]=copy;
   store.set('tracks',customs);rebuild();for(const key in pristine)delete pristine[key];
   sel.track=BUILT.findIndex(t=>t.id===d.id);store.set('track',sel.track);
+  SESS.trackEdits++;track('track_save',{action:isNew?'new':'edit',theme:copy.theme,rain:copy.rain,width:copy.width,points:copy.pts.length});
   let kept=false;try{kept=JSON.stringify(JSON.parse(localStorage.getItem('kgp.tracks'))).length>2;}catch(e){}
   $('edMsg').textContent=kept?'Saved in this browser. It is now in the circuit list.':'Added for this visit, but this browser is not keeping saved data. Use Copy code to keep it.';};
 $('edTest').onclick=()=>{if(ED.issues.length)return;audioInit();startRace({T:ED.T,test:true});};
 $('edBack').onclick=()=>{show('garage');renderTrackList();};
-$('edCopy').onclick=()=>{const d=ED.def;copyText($('edCode'),'KGP-TRACK:'+enc({name:d.name,width:d.width,theme:d.theme,grip:d.grip,wear:d.wear,rain:d.rain,pit:d.pit,pts:d.pts}),$('edMsg'));};
-$('edLoad').onclick=()=>{const o=dec($('edCode').value,'KGP-TRACK:');if(o)delete o.id;if(!o||!edOpen(o)){$('edMsg').textContent='That is not a track code. It should start with KGP-TRACK:';return;}$('edMsg').textContent='Track loaded. Press Save to keep it.';};
+$('edCopy').onclick=()=>{const d=ED.def;copyText($('edCode'),'KGP-TRACK:'+enc({name:d.name,width:d.width,theme:d.theme,grip:d.grip,wear:d.wear,rain:d.rain,pit:d.pit,pts:d.pts}),$('edMsg'));track('track_share',{theme:d.theme,points:d.pts.length});};
+$('edLoad').onclick=()=>{const o=dec($('edCode').value,'KGP-TRACK:');if(o)delete o.id;if(!o||!edOpen(o)){$('edMsg').textContent='That is not a track code. It should start with KGP-TRACK:';return;}track('track_load',{theme:ED.def.theme,points:ED.def.pts.length});$('edMsg').textContent='Track loaded. Press Save to keep it.';};
 new ResizeObserver(()=>edDraw()).observe(edc);
 
 $('cv').parentNode.insertBefore($('tower').parentNode,$('cv'));
