@@ -13,8 +13,8 @@ A top-down, single-screen Formula racing game that runs in the browser. No insta
 - Eight circuits traced from real Grand Prix track outlines: Bahrain, Sepang, Monaco, Silverstone, Hungaroring, Spa, Monza and Interlagos
 - Ten drivers in five teams, each strong on some circuits and weak on others
 - Five difficulty levels, from Easy to Legend
-- Weather drawn per race (dry, wet or changeable), wet and dry tyres, and wind at Bahrain
-- Fuel, tyre wear, car damage, pit stops and slipstreaming
+- Weather drawn per race (dry, wet or changeable), four tyre compounds (Soft, Medium, Hard and Wet), and wind at Bahrain
+- Fuel, tyre wear, car damage, pause-on-pit tyre selection (including keeping current tyres) and slipstreaming
 - Championship mode with qualifying, F1-style points, a fastest-lap point, team standings and a season summary
 - Team editor (livery and setup) and track editor, saved in the browser, with shareable links and codes
 
