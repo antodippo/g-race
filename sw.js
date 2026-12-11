@@ -1,4 +1,4 @@
-const CACHE = 'g-race-v3';
+const CACHE = 'g-race-v4';
 const ASSETS = [
   './',
   './index.html',

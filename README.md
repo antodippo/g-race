@@ -14,7 +14,7 @@ A top-down, single-screen Formula racing game that runs in the browser. No insta
 - Ten drivers in five teams, each strong on some circuits and weak on others
 - Five difficulty levels, from Easy to Legend
 - Weather drawn per race (dry, wet or changeable), four tyre compounds (Soft, Medium, Hard and Wet), and wind at Bahrain
-- Fuel, tyre wear, car damage, pause-on-pit tyre selection (including keeping current tyres) and slipstreaming
+- Fuel, tyre wear, car damage, starting and pause-on-pit tyre selection (including keeping current tyres) and slipstreaming
 - Championship mode with qualifying, F1-style points, a fastest-lap point, team standings and a season summary
 - Team editor (livery and setup) and track editor, saved in the browser, with shareable links and codes
 
