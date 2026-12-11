@@ -215,6 +215,39 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
 .about p{margin:0}
 .about a{color:var(--chalk);text-decoration-color:var(--line);text-underline-offset:3px}
 .about a:hover{color:var(--flag)}
+.stagewrap{position:relative}
+.tdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.tb{font-style:normal;font-family:var(--display);font-weight:700;font-size:12px;margin-right:5px;letter-spacing:.04em}
+.pitmodal{position:absolute;inset:0;background:rgba(16,18,22,.78);border-radius:6px;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;overflow-y:auto;backdrop-filter:blur(2px)}
+.pitcard{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:16px;width:min(620px,100%);margin:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.pithead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 14px;border-bottom:2px solid var(--line);padding-bottom:8px}
+.pithead h2{font-size:26px;font-weight:800;font-style:italic;text-transform:uppercase}
+.pitctx{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+.pitgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pitopt,.pitkeep{position:relative;background:var(--asphalt);border:2px solid var(--line);border-radius:6px;padding:22px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;transition:border-color .1s,background .1s}
+.pitopt:hover,.pitkeep:hover{border-color:var(--chalk);background:var(--panel-2)}
+.pitopt:focus-visible,.pitkeep:focus-visible{outline:2px solid var(--flag);outline-offset:2px;border-color:var(--flag);background:var(--panel-2)}
+.pitopt.rec,.pitkeep.rec{border-color:var(--flag)}
+.pitopt.cur::after{content:'ON CAR';position:absolute;top:6px;left:6px;font-family:var(--display);font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--dim);background:var(--panel-2);padding:1px 4px;border-radius:3px}
+.pitrec{font-family:var(--display);font-size:10px;font-weight:800;letter-spacing:.08em;background:var(--flag);color:var(--asphalt);padding:1px 5px;border-radius:3px}
+.pitopt .pitrec{position:absolute;top:6px;right:6px}
+.pitwheel{width:34px;height:34px;border-radius:50%;border:5px solid var(--tc,#eef0e6);background:#14161a;box-shadow:inset 0 0 0 3px #14161a,0 0 0 2px #101216;margin-top:2px}
+.pitwheel.wet{background:#234e7c;box-shadow:inset 0 0 0 3px #234e7c,0 0 0 2px #101216}
+.pitname{font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase;line-height:1}
+.pithint{font-size:12px;color:var(--dim);line-height:1.25}
+.pitk{opacity:.75}
+.pitopt .pitk{margin-top:auto;align-self:flex-end}
+.pitkeep{flex-direction:row;justify-content:flex-start;align-items:center;text-align:left;padding:10px 12px;gap:6px 12px;flex-wrap:wrap}
+.pitkeep .pitname{font-size:19px}
+.pitkeep .pitname.warn{color:var(--kerb)}
+.pitright{margin-left:auto;display:flex;align-items:center;gap:6px}
+.pitfoot{margin:0;color:var(--dim);font-size:12px;text-align:center}
+@media (pointer:coarse){.pitfoot{display:none}}
+@media (max-width:640px){
+  .pitmodal{position:fixed;inset:0;border-radius:0;z-index:20;align-items:flex-start;padding:14px}
+  .pitgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pitfoot{display:none}
+}
 </style>
 </head>
 <body>
@@ -251,7 +284,7 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
       <div class="group"><span class="label">Rivals</span><div class="seg" id="diffSeg" role="group" aria-label="Rival difficulty"></div></div>
       <button class="cta" id="startBtn">Start race</button>
     </div>
-    <p class="keys"><kbd>↑</kbd> <kbd>W</kbd> throttle · <kbd>↓</kbd> <kbd>S</kbd> brake / reverse · <kbd>←</kbd> <kbd>→</kbd> <kbd>A</kbd> <kbd>D</kbd> steer · <kbd>Space</kbd> pause · <kbd>F</kbd> full screen · <kbd>R</kbd> restart · <kbd>Esc</kbd> back to garage. Grass and sand slow you down, and a wet track has less grip. A pit stop fits wet tyres (blue wheels) if the track is wet and slicks if it is dry; each is slow in the other's conditions. Tuck in behind another car on a straight for a slipstream. Fuel and tyres last about six laps: to refuel, fit new tyres and repair damage, stop in the pit strip beside the start straight and wait. Contact with other cars damages and slows both.</p>
+    <p class="keys"><kbd>↑</kbd> <kbd>W</kbd> throttle · <kbd>↓</kbd> <kbd>S</kbd> brake / reverse · <kbd>←</kbd> <kbd>→</kbd> <kbd>A</kbd> <kbd>D</kbd> steer · <kbd>Space</kbd> pause · <kbd>F</kbd> full screen · <kbd>R</kbd> restart · <kbd>Esc</kbd> back to garage. Grass and sand slow you down, and a wet track has less grip. A pit stop pauses so you can pick Soft (red, fastest), Medium (yellow, balanced), Hard (white, longest-lasting), or Wet (blue) tyres—or keep your current set to just refuel and repair. Dry and wet compounds are slow in the other's conditions. Tuck in behind another car on a straight for a slipstream. Fuel and medium tyres last about six laps: to pit, stop in the pit strip beside the start straight. Contact with other cars damages and slows both.</p>
   </section>
 
   <section id="race" class="race" hidden>
@@ -266,7 +299,21 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
         <div class="meters"><span class="label">Fuel</span><span class="bar"><i id="mFuel"></i></span><span class="label" id="lTyre">Tyres</span><span class="bar"><i id="mTyre"></i></span><span class="label">Body</span><span class="bar"><i id="mBody"></i></span></div>
         <div class="sp"><button class="ghost" id="fsBtn">Full screen</button><button class="ghost" id="pauseBtn">Pause</button><button class="ghost" id="sndBtn">Sound on</button><button class="ghost" id="restartBtn">Restart</button><button class="ghost" id="quitBtn">Garage</button></div>
       </div>
-      <canvas id="cv" aria-label="Race track"></canvas>
+      <div class="stagewrap" id="stageWrap">
+        <canvas id="cv" aria-label="Race track"></canvas>
+        <div id="pitModal" class="pitmodal" role="dialog" aria-modal="true" aria-labelledby="pitTitle" hidden>
+          <div class="pitcard">
+            <div class="pithead"><h2 id="pitTitle">Pit stop — Choose tyres</h2><span class="pitctx" id="pitCtx"></span></div>
+            <div class="pitgrid" id="pitGrid"></div>
+            <button type="button" class="pitkeep" id="pitKeep" data-tyre="keep">
+              <span class="pitname" id="pitKeepTitle"></span>
+              <span class="pithint" id="pitKeepHint"></span>
+              <span class="pitright"><span class="pitrec" id="pitKeepRec" hidden>REC</span><span class="pitk"><kbd>5</kbd></span></span>
+            </button>
+            <p class="pitfoot"><kbd>1</kbd>–<kbd>5</kbd> or click to pick · <kbd>←</kbd><kbd>→</kbd> + <kbd>Enter</kbd></p>
+          </div>
+        </div>
+      </div>
       <div class="pad" id="pad">
         <div><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div>
         <div><button data-k="down" aria-label="Brake">BRK</button><button data-k="up" aria-label="Throttle">GAS</button></div>
@@ -312,7 +359,7 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
   <footer class="about" id="about">
     <div>
       <h2>Top-Down Formula Racing</h2>
-      <p>Free single-screen browser racing game for desktop and mobile—no download, install, or account. Ten cars across five teams battle with slipstreaming, car damage, fuel loads, and slick or wet tyre pit stops.</p>
+      <p>Free single-screen browser racing game for desktop and mobile—no download, install, or account. Ten cars across five teams battle with slipstreaming, car damage, fuel loads, and Soft, Medium, Hard, or Wet tyre pit stops.</p>
     </div>
     <div>
       <h2>Eight Grand Prix Circuit Layouts</h2>
@@ -374,6 +421,14 @@ const CARS=[
 ];
 const DIFFS=[{id:'easy',name:'Easy',m:1,rl:.5,c:.68,b:.78,p:.98},{id:'fair',name:'Fair',m:1,rl:.8,c:.74,b:.82,p:1},{id:'fierce',name:'Fierce',m:1,rl:1,c:.8,b:.88,p:1.02},{id:'expert',name:'Expert',m:1,rl:1,c:.88,b:.94,p:1.05},{id:'legend',name:'Legend',m:1,rl:1,c:.95,b:1,p:1.08}];
 const LAPS=[5,8,10,15];
+const TYRES={
+  soft:{id:'soft',name:'Soft',short:'S',color:'#e5482f',grip:1.07,brk:1.05,wear:1.45,wet:false,hint:'Fastest · wears fast'},
+  med:{id:'med',name:'Medium',short:'M',color:'#f4c63d',grip:1,brk:1,wear:1,wet:false,hint:'Balanced · ~6 laps'},
+  hard:{id:'hard',name:'Hard',short:'H',color:'#eef0e6',grip:.93,brk:.96,wear:.66,wet:false,hint:'Durable · ~9 laps'},
+  wet:{id:'wet',name:'Wet',short:'W',color:'#3f86cf',grip:.86,brk:.92,wear:1,wet:true,hint:'Rain grip · wears dry'}
+};
+const TYRE_ORDER=['soft','med','hard','wet'];
+const PIT_CHOICES=[...TYRE_ORDER,'keep'];
 
 /* ---------- track geometry ---------- */
 function buildTrack(def){
@@ -461,8 +516,9 @@ function renderTrack(T,S){
 }
 
 /* ---------- car art ---------- */
-function drawCar(g,s,alt,wt){
-  const wheels=(x,y,l,w)=>{g.fillStyle=wt?'#3f86cf':'#14161a';g.fillRect(x-l/2,-y-w/2,l,w);g.fillRect(x-l/2,y-w/2,l,w);};
+function drawCar(g,s,alt,tt){
+  const wheels=(x,y,l,w)=>{g.fillStyle=tt==='wet'?'#3f86cf':'#14161a';g.fillRect(x-l/2,-y-w/2,l,w);g.fillRect(x-l/2,y-w/2,l,w);
+    if(tt&&tt!=='wet'&&TYRES[tt]){g.fillStyle=TYRES[tt].color;g.fillRect(x-l/2,-y-w/2,l,1.1);g.fillRect(x-l/2,y+w/2-1.1,l,1.1);}};
   const box=(x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();};
   const glass='#1b2733';
   switch(s.body){
@@ -675,7 +731,7 @@ function thump(vol){if(!A.ctx)return;const a=A.ctx,t=a.currentTime,n=a.createBuf
   g.gain.setValueAtTime(clamp(vol,.03,.9),t);g.gain.exponentialRampToValueAtTime(.001,t+.24);n.connect(f);f.connect(g);g.connect(A.master);n.start(t,Math.random());n.stop(t+.27);}
 function audioFrame(){
   if(!A.ctx)return;const t=A.ctx.currentTime;
-  if(!G||$('race').hidden||G.paused){A.eg.gain.setTargetAtTime(0,t,.05);A.sg.gain.setTargetAtTime(0,t,.05);A.rg.gain.setTargetAtTime(0,t,.05);return;}
+  if(!G||$('race').hidden||G.paused||G.pitPick){A.eg.gain.setTargetAtTime(0,t,.05);A.sg.gain.setTargetAtTime(0,t,.05);A.rg.gain.setTargetAtTime(0,t,.05);return;}
   A.rg.gain.setTargetAtTime(.06*G.rv,t,.2);
   const m=G.me,v=Math.hypot(m.vx,m.vy),gear=Math.min(4,Math.floor(v/66)),rpm=(v-gear*66)/66,th=m.fin?0:keys.up;
   const f=60+rpm*72+gear*15+(G.state==='count'?th*45:0);
@@ -692,9 +748,10 @@ const keys={up:0,down:0,left:0,right:0};
 let G=null,CH=null,raf=0,last=0,acc=0,hudT=0,autopilot=false;
 const pristine={};
 
-function show(v){for(const id of['garage','race','results','editor'])$(id).hidden=id!==v;$('about').hidden=v!=='garage';document.body.classList.toggle('racing',v==='race');}
+function show(v){for(const id of['garage','race','results','editor'])$(id).hidden=id!==v;$('about').hidden=v!=='garage';document.body.classList.toggle('racing',v==='race');scrollTo(0,0);}
 function startRace(opt){
   flushCarEdit();
+  closePitMenu();
   const test=!!(opt&&opt.test);if(test)CH=null;
   const quali=!test&&!!CH&&CH.phase==='quali';
   const T=test?opt.T:BUILT[CH?CH.tracks[CH.round]:sel.track];if(test)delete pristine[T.id];
@@ -708,16 +765,16 @@ function startRace(opt){
   const cars=seats.map(([ti,seat],k)=>{const s=CARS[ti],g=gridSlot(T,k),me=ti===sel.car&&seat===0,sk=s.drivers[seat].skill;
     return{spec:s,id:s.id+seat,alt:seat===1,sk,me,mate:!me&&ti===sel.car,name:me?'You':s.drivers[seat].name,x:g.x,y:g.y,a:g.a,vx:0,vy:0,idx:g.i,prog:g.i-T.N,off:0,dist:0,laps:0,lapStart:0,best:null,last:null,fin:null,
       lane:(k%2?1:-1)*T.width*.2,base:(Math.random()-.5)*T.width*.3,stuck:0,slip:0,wob:Math.random()*9,
-      perf:1+((sk[T.id]||.97)-.95)*.9,fuel:1,tyre:1,dmg:0,pit:false,svc:0,stops:0,pitting:false,need:1,box:7+k*3.4,lock:false,hold:false,pl:false,lx:0,ly:0,la:0,draft:0,wetT:false,dev:(k%2?1:-1)*T.width*.2,pb:0,cp:0,cut:false,cuts:0};});
+      perf:1+((sk[T.id]||.97)-.95)*.9,fuel:1,tyre:1,dmg:0,pit:false,svc:0,stops:0,pitting:false,need:1,box:7+k*3.4,lock:false,hold:false,pl:false,lx:0,ly:0,la:0,draft:0,tyreType:'med',pitTyre:null,pitAsked:false,tyreDone:false,pitChime:false,pitCounted:false,dev:(k%2?1:-1)*T.width*.2,pb:0,cp:0,cut:false,cuts:0};});
   // weather is decided up front: dry all race, wet all race, or changeable (one or two switches)
   const wr=Math.random(),pat=wr<T.wx[0]?'dry':wr<T.wx[0]+T.wx[1]?'wet':'mixed';
   const rain=pat==='wet'||(pat==='mixed'&&Math.random()<.4),wet=rain?1:0,wxC=[];
   if(pat==='mixed'){const est=(test?20:quali?3:sel.laps)*T.lapRef*.75,n=Math.random()<.6?1:2;for(let k=0;k<n;k++)wxC.push(est*(.15+Math.random()*.7));wxC.sort((a,b)=>a-b);}
   racingLine(T);
   const wind=T.wind?{a:Math.random()*TAU,s:0,x:0,y:0}:null;
-  G={T,layer,lg,cars,wind,me:cars.find(c=>c.me),test,quali,laps:test?99:quali?3:sel.laps,diff:DIFFS[sel.diff].m,D:DIFFS[sel.diff],state:'count',cd:3.4,lit:0,t:0,endT:0,wrong:0,parts:[],hitT:0,paused:false,
+  G={T,layer,lg,cars,wind,me:cars.find(c=>c.me),test,quali,laps:test?99:quali?3:sel.laps,diff:DIFFS[sel.diff].m,D:DIFFS[sel.diff],state:'count',cd:3.4,lit:0,t:0,endT:0,wrong:0,parts:[],hitT:0,paused:false,pitPick:false,
     rain,wet,rv:rain?1:0,pat,wxC,surf:T.grip,brk:T.grip,note:'',noteT:0};
-  for(const c of cars)c.wetT=wet>.5;
+  for(const c of cars)c.tyreType=wet>.5?'wet':quali?'soft':'med';
   if(!test&&!quali)SESS.races++;
   track('race_start',{mode:raceMode(G),track:trackId(T),car:CARS[sel.car].id,diff:G.D.id,laps:G.laps,weather:pat,round:CH?CH.round+1:0});
   G.note='FORECAST: '+(pat==='dry'?'DRY ALL RACE':pat==='wet'?'WET ALL RACE':'CHANGEABLE, '+(rain?'WET START':'DRY START'));G.noteT=4;
@@ -728,7 +785,18 @@ function startRace(opt){
 }
 const wrap=(d,N)=>{d%=N;if(d>N/2)d-=N;if(d<-N/2)d+=N;return d};
 const gripF=c=>.62+.38*Math.min(1,c.tyre/.55);
-const wetLat=c=>c.wetT?.86+.06*G.wet:1-.38*G.wet,wetBrk=c=>c.wetT?.92:1-.25*G.wet;
+const tyreLat=c=>{const t=TYRES[c.tyreType];return t.wet?t.grip+.06*G.wet:t.grip*(1-.38*G.wet);};
+const tyreBrk=c=>{const t=TYRES[c.tyreType];return t.wet?t.brk:t.brk*(1-.25*G.wet);};
+function recommendTyre(c){
+  const wantWet=G.rain||G.wet>.5;
+  if(wantWet)return c.tyreType==='wet'&&c.tyre>.45?'keep':'wet';
+  const left=Math.max(1,G.laps-c.laps);
+  if(c.tyreType!=='wet'&&c.tyre>Math.min(.55,left*.11*G.T.wear+.15))return 'keep';
+  const wearLeft=left*G.T.wear;
+  if(wearLeft<=4.2)return 'soft';
+  if(wearLeft<=7.2)return 'med';
+  return 'hard';
+}
 function inPit(c){const T=G.T,r=T.N-c.idx,o=c.off*T.ps;return r>=PIT_A&&r<=PIT_B&&o>T.width/2-3&&o<T.width/2+31;}
 function puff(x,y,vx,vy,l,c,s,al,grow){if(G.parts.length<260)G.parts.push({x,y,vx,vy,l,l0:l,c,s,al,grow});}
 
@@ -742,14 +810,14 @@ function locate(c){
 }
 function drive(c,thr,brk,steer,dt){
   const s=c.spec,T=G.T,road=c.pit||c.dist<=T.width/2+4;
-  const pm=(c.me&&!autopilot?1:c.perf*(c.me?1:G.D.p))*(1-.3*c.dmg)*(c.fuel>0?1:.3),top=Math.min(s.top*pm*(1+.08*c.draft),c.pl&&c.me&&!autopilot?95:1e9),pw=s.power*pm*(1+.22*c.draft),lat=s.lat*gripF(c)*G.surf*wetLat(c);
+  const pm=(c.me&&!autopilot?1:c.perf*(c.me?1:G.D.p))*(1-.3*c.dmg)*(c.fuel>0?1:.3),top=Math.min(s.top*pm*(1+.08*c.draft),c.pl&&c.me&&!autopilot?95:1e9),pw=s.power*pm*(1+.22*c.draft),lat=s.lat*gripF(c)*G.surf*tyreLat(c);
   let fx=Math.cos(c.a),fy=Math.sin(c.a),vf=c.vx*fx+c.vy*fy;
   const sp=clamp(vf/55,-1,1),rate=3.4*(1-.4*Math.min(1,Math.abs(vf)/310));
   c.a+=steer*rate*sp*dt;fx=Math.cos(c.a);fy=Math.sin(c.a);
   vf=c.vx*fx+c.vy*fy;let vl=-c.vx*fy+c.vy*fx;
   if(thr>0)vf+=thr*pw*(1-vf/top)*dt;
   if(c.pl&&c.me&&!autopilot&&vf>95)vf=Math.max(95,vf-560*dt);
-  if(brk>0){if(vf>4)vf-=brk*BRAKE*G.brk*wetBrk(c)*dt;else if(c.pit)vf*=Math.max(0,1-8*dt);else vf-=brk*pw*.55*(1+vf/(top*.3))*dt;}
+  if(brk>0){if(vf>4)vf-=brk*BRAKE*G.brk*tyreBrk(c)*dt;else if(c.pit)vf*=Math.max(0,1-8*dt);else vf-=brk*pw*.55*(1+vf/(top*.3))*dt;}
   vf-=vf*(road?.05:1.55)*dt;if(!thr&&!brk)vf-=vf*.45*dt;
   const ml=(road?lat:lat*.45)*dt;vl+=clamp(-vl*(1-Math.exp(-(road?9:4)*dt)),-ml,ml);
   c.slip=Math.abs(vl);c.vx=fx*vf-fy*vl;c.vy=fy*vf+fx*vl;
@@ -758,7 +826,8 @@ function drive(c,thr,brk,steer,dt){
   if(c.x<7){c.x=7;c.vx*=-.3}if(c.x>W-7){c.x=W-7;c.vx*=-.3}if(c.y<7){c.y=7;c.vy*=-.3}if(c.y>H-7){c.y=H-7;c.vy*=-.3}
   if(G.state==='race'&&!c.fin){
     c.fuel=Math.max(0,c.fuel-thr*dt/(T.lapRef*5.6));
-    c.tyre=Math.max(0,c.tyre-(Math.abs(vf)*dt/(T.L*9.5)+c.slip*dt/10000*(road?1:.3))*T.wear*(c.wetT?1+1.3*(1-G.wet):1-.35*G.wet));
+    const ty=TYRES[c.tyreType];
+    c.tyre=Math.max(0,c.tyre-(Math.abs(vf)*dt/(T.L*9.5)+c.slip*dt/10000*(road?1:.3))*T.wear*ty.wear*(ty.wet?1+1.3*(1-G.wet):1-.35*G.wet));
   }
   if((c.slip>48||(brk&&vf>120))&&Math.abs(vf)+c.slip>60&&(c.me||!G.quali)){
     const g=G.lg;g.fillStyle=road?'rgba(15,15,18,.11)':T.th.skid;g.globalAlpha=road?1:.16;
@@ -766,11 +835,11 @@ function drive(c,thr,brk,steer,dt){
 }
 function ai(c,dt){
   const s=c.spec,T=G.T,N=T.N,sk=(c.sk[T.id]||.97)*(c.me?1:G.diff);
-  const fx=Math.cos(c.a),fy=Math.sin(c.a),vf=c.vx*fx+c.vy*fy,rel=N-c.idx,D=c.me?DIFFS[0]:G.D,br=BRAKE*D.b*G.brk*wetBrk(c);
+  const fx=Math.cos(c.a),fy=Math.sin(c.a),vf=c.vx*fx+c.vy*fy,rel=N-c.idx,D=c.me?DIFFS[0]:G.D,br=BRAKE*D.b*G.brk*tyreBrk(c);
   // pit call, made once on the approach to the pit strip
   if(!c.pitting&&!c.fin&&rel<72&&rel>50){
     const left=G.laps-c.laps-1,need=left*.2+.05;
-    if(left>0&&((c.fuel<need&&c.fuel<.34)||(left>=2&&(c.tyre<.22||c.dmg>.5||(c.wetT?(!G.rain&&G.wet<.2):(G.rain&&G.wet>.6)))))){c.pitting=true;c.need=Math.min(1,need+.04);}
+    if(left>0&&((c.fuel<need&&c.fuel<.34)||(left>=2&&(c.tyre<.22||c.dmg>.5||(c.tyreType==='wet'?(!G.rain&&G.wet<.2):(G.rain&&G.wet>.6)))))){c.pitting=true;c.need=Math.min(1,need+.04);}
   }
   if(c.pitting&&c.idx>2&&c.idx<60&&!c.pit)c.pitting=false;
   const inLane=c.pitting&&rel<=52;
@@ -784,12 +853,12 @@ function ai(c,dt){
   c.wob+=dt;const wob=inLane?0:Math.sin(c.wob*1.7)*(1.02-Math.min(1,sk))*38;
   const tgt=c.pb*T.pitOff+(1-c.pb)*clamp(lineAt(j)+c.dev+wob,-lim,lim);
   let d=Math.atan2(T.Y[j]+T.NY[j]*tgt-c.y,T.X[j]+T.NX[j]*tgt-c.x)-c.a;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;
-  const aLat=s.lat*gripF(c)*G.surf*wetLat(c)*D.c*sk*sk;let vt=s.top;
+  const aLat=s.lat*gripF(c)*G.surf*tyreLat(c)*D.c*sk*sk;let vt=s.top;
   for(let k=0;k<56;k++){const i=(c.idx+k)%N,v2=aLat/Math.max(T.RK[i]*rl+T.K[i]*(1-rl),.0009)+2*br*k*T.ds;if(v2<vt*vt)vt=Math.sqrt(v2);}
   vt=Math.min(vt,slow);if(Math.abs(d)>1)vt=Math.min(vt,70);
   let hold=false;
   if(inLane){const dist=(rel-c.box)*T.ds;vt=Math.min(vt,Math.sqrt(2*br*.55*Math.max(0,dist))+9);
-    if(dist<=5&&c.pit){hold=true;if(c.svc>2.25&&c.fuel>=c.need&&c.dmg<.04)c.pitting=false;}}
+    if(dist<=5&&c.pit){hold=true;if(c.tyreDone&&c.svc>.3&&c.fuel>=c.need&&c.dmg<.04)c.pitting=false;}}
   const thr=hold?0:vf<vt?Math.min(1,.8+.2*sk):0,brk=hold?1:vf>vt+8?1:0;
   c.hold=hold;drive(c,thr,brk,hold?0:clamp(d*2.8,-1,1),dt);
   if(Math.hypot(c.vx,c.vy)<14&&!hold&&!c.svc)c.stuck+=dt;else c.stuck=0;
@@ -822,11 +891,29 @@ function step(dt){
       if(p0<at&&c.prog>=at&&c.prog-p0<30&&c.dist<T.width/2+60)c.cp++;
       c.cut=c.cp<T.CP.length&&c.prog>c.laps*T.N+T.CP[c.cp]+12;}else c.cut=false;
     if(c.pit&&!c.fin&&(c.lock||Math.hypot(c.vx,c.vy)<14)){
-      if(!c.lock&&(human?!keys.up:c.hold)){c.lock=true;c.lx=c.x;c.ly=c.y;c.la=c.a;c.vx=c.vy=0;}
-      const was=c.svc;c.svc+=dt;c.fuel=Math.min(1,c.fuel+dt/3.2);c.dmg=Math.max(0,c.dmg-dt/5);
-      if(was===0&&c.me)tone(300,.1,.18);
-      if(c.svc>2.2&&was<=2.2){c.tyre=1;c.stops++;c.wetT=G.rain||G.wet>.5;if(c.me){tone(520,.08,.2);tone(780,.14,.2,'square',.1);}}
-    }else c.svc=0;
+      const justLocked=!c.lock&&(human?!keys.up:c.hold);
+      if(justLocked){
+        c.lock=true;c.lx=c.x;c.ly=c.y;c.la=c.a;c.vx=c.vy=0;
+        if(human&&!c.pitAsked){c.pitAsked=true;openPitMenu();}
+        else if(!human&&!c.pitTyre){c.pitTyre=recommendTyre(c);if(c.pitTyre==='keep')c.tyreDone=true;}
+      }
+      if(c.lock&&(!human||!G.pitPick)){
+        if(!c.pitTyre){c.pitTyre=recommendTyre(c);if(c.pitTyre==='keep')c.tyreDone=true;}
+        const was=c.svc;c.svc+=dt;c.fuel=Math.min(1,c.fuel+dt/3.2);c.dmg=Math.max(0,c.dmg-dt/5);
+        if(was===0&&c.me&&!human)tone(300,.1,.18);
+        if(c.pitTyre==='keep'){
+          if(!c.pitCounted&&(c.svc>=.4||(c.fuel>.995&&c.dmg<.01))){c.stops++;c.pitCounted=true;}
+          if(!c.pitChime&&c.fuel>.995&&c.dmg<.01){c.pitChime=true;if(c.me){tone(520,.08,.2);tone(780,.14,.2,'square',.1);}}
+        }else if(!c.tyreDone&&c.svc>2.2){
+          c.tyre=1;c.tyreType=c.pitTyre;c.tyreDone=true;
+          if(!c.pitCounted){c.stops++;c.pitCounted=true;}
+          if(c.me){c.pitChime=true;tone(520,.08,.2);tone(780,.14,.2,'square',.1);updateHud();}
+        }
+      }else if(!c.lock)c.svc=0;
+    }else{
+      c.svc=0;
+      if(!c.pit){c.pitAsked=false;c.pitTyre=null;c.tyreDone=false;c.pitChime=false;c.pitCounted=false;}
+    }
     if(G.wet>.35&&(c.me||!G.quali)&&(c.vx*c.vx+c.vy*c.vy)>9000&&Math.random()<dt*22)puff(c.x-Math.cos(c.a)*9,c.y-Math.sin(c.a)*9,-c.vx*.1,-c.vy*.1,.4,'#d5dee8',2.2,.3*G.wet,true);
     if(c.dmg>.4&&Math.random()<dt*14*c.dmg)puff(c.x,c.y,(Math.random()-.5)*14,(Math.random()-.5)*14-6,.9,c.dmg>.75?'#2a2a2c':'#8c8f94',3,.5,true);
     if(c.prog>=(c.laps+1)*T.N&&c.cp<T.CP.length){c.prog-=T.N;c.cp=0;c.cut=false;c.cuts++;c.lapStart=G.t;
@@ -853,18 +940,18 @@ function ranking(){if(G.quali)return[...G.cars].sort((a,b)=>(a.best==null)-(b.be
 
 function meter(id,v,warn){const e=$(id);e.style.width=Math.round(clamp(v,0,1)*100)+'%';e.className=v<warn?'warn':'';}
 function updateHud(){
-  const r=ranking(),m=G.me;
+  const r=ranking(),m=G.me,ty=TYRES[m.tyreType];
   $('hPos').textContent=(r.indexOf(m)+1)+'/'+r.length;
   $('hLap').textContent=Math.min(G.laps,m.laps+1)+'/'+G.laps;
   $('hTime').textContent=fmt(G.state==='count'?0:(m.fin||G.t));
   $('hLast').textContent=fmt(m.last);$('hBest').textContent=fmt(m.best);
   $('hWx').textContent=(G.wet>.6?'Wet':G.wet>.15?'Damp':'Dry')+(G.rain?' · rain':'')+(G.wind?' · wind':'');
-  $('lTyre').textContent=m.wetT?'Wets':'Slicks';
+  $('lTyre').innerHTML='<i class="tdot" style="background:'+ty.color+'"></i>'+ty.name;
   meter('mFuel',m.fuel,.2);meter('mTyre',m.tyre,.25);meter('mBody',1-m.dmg,.45);
-  $('tower').innerHTML=r.map((c,i)=>`<li class="${c.me?'me':''}"><b>${i+1}</b><i style="background:${c.spec.color}${c.alt?';box-shadow:inset 0 0 0 3px #f4f4ee':''}"></i><span>${c.name}${c.mate?'<small>team-mate</small>':''}</span><span>${G.quali?fmt(c.best):c.fin?fmt(c.fin):c.svc>0?'PIT':'L'+Math.min(G.laps,c.laps+1)}</span></li>`).join('');
+  $('tower').innerHTML=r.map((c,i)=>`<li class="${c.me?'me':''}"><b>${i+1}</b><i style="background:${c.spec.color}${c.alt?';box-shadow:inset 0 0 0 3px #f4f4ee':''}"></i><span>${c.name}${c.mate?'<small>team-mate</small>':''}</span><span><em class="tb" style="color:${TYRES[c.tyreType].color}">${TYRES[c.tyreType].short}</em>${G.quali?fmt(c.best):c.fin?fmt(c.fin):c.svc>0?'PIT':'L'+Math.min(G.laps,c.laps+1)}</span></li>`).join('');
 }
 function finish(){
-  cancelAnimationFrame(raf);const r=ranking(),m=G.me,pos=r.indexOf(m)+1,T=G.T;
+  cancelAnimationFrame(raf);closePitMenu();const r=ranking(),m=G.me,pos=r.indexOf(m)+1,T=G.T;
   $('shareMsg').hidden=true;
   const sUrl=T.custom?shareUrl('track',encUrl({name:T.name,width:T.width,theme:T.theme,grip:T.grip,wear:T.wear,rain:T.rain??0,pit:T.pit,pts:T.pts})):(CH&&CH.done&&!G.quali)?(/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://antodippo.com/g-race/'):shareUrl('circuit',T.id);
   const setShare=(txt,url)=>{$('shareResBtn').onclick=()=>{
@@ -933,7 +1020,7 @@ function draw(){
   const m=G.me;
   ctx.strokeStyle='rgba(244,198,61,.9)';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(m.x,m.y,18.5,0,TAU);ctx.stroke();
   if(m.draft>.2){const fx=Math.cos(m.a),fy=Math.sin(m.a);ctx.strokeStyle='rgba(255,255,255,'+(.6*m.draft)+')';ctx.lineWidth=1.4;ctx.beginPath();for(const k of[-8,0,8]){ctx.moveTo(m.x-fx*13-fy*k,m.y-fy*13+fx*k);ctx.lineTo(m.x-fx*(26+Math.abs(k))-fy*k,m.y-fy*(26+Math.abs(k))+fx*k);}ctx.stroke();}
-  for(const c of G.cars){if(G.quali&&!c.me)continue;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.scale(CS,CS);drawCar(ctx,c.spec,c.alt,c.wetT);if(c.dmg>.05){ctx.fillStyle='rgba(22,16,10,'+(c.dmg*.5)+')';ctx.beginPath();ctx.roundRect(-11.5,-3.2,23,6.4,2);ctx.fill();}ctx.restore();}
+  for(const c of G.cars){if(G.quali&&!c.me)continue;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.scale(CS,CS);drawCar(ctx,c.spec,c.alt,c.tyreType);if(c.dmg>.05){ctx.fillStyle='rgba(22,16,10,'+(c.dmg*.5)+')';ctx.beginPath();ctx.roundRect(-11.5,-3.2,23,6.4,2);ctx.fill();}ctx.restore();}
   for(const p of G.parts){ctx.globalAlpha=clamp(p.l/p.l0,0,1)*p.al;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.s*(p.grow?2-p.l/p.l0:1),0,TAU);ctx.fill();}
   ctx.globalAlpha=1;
   if(G.wind){const w=G.wind,sp=70+110*w.s,L=12+22*w.s,ca=Math.cos(w.a),sa=Math.sin(w.a);ctx.strokeStyle='rgba(245,228,185,'+(.28+.3*Math.min(1,w.s))+')';ctx.lineWidth=1.3;ctx.beginPath();
@@ -950,35 +1037,103 @@ function draw(){
     for(let i=0;i<3;i++){ctx.fillStyle=go?'#58c46a':i<lit?'#e5482f':'#3a3f48';ctx.beginPath();ctx.arc(VW/2-44+i*44,48,15,0,TAU);ctx.fill();}
   }
   if(G.wrong>.8&&Math.floor(G.t*3)%2===0){ctx.font='800 34px "Saira Condensed",sans-serif';ctx.fillStyle='rgba(16,18,22,.8)';ctx.beginPath();ctx.roundRect(VW/2-120,VH/2-28,240,56,8);ctx.fill();ctx.fillStyle='#f4c63d';ctx.fillText('WRONG WAY',VW/2,VH/2+2);}
-  if(G.state==='race'){
+  if(G.state==='race'&&!G.pitPick){
     let msg='';
-    if(m.svc>2.2&&m.fuel>.995&&m.dmg<.01)msg='SERVICE DONE — ACCELERATE TO LEAVE';
-    else if(m.svc>0)msg='PIT STOP  ·  FUEL '+Math.round(m.fuel*100)+'%  ·  '+(m.svc>2.2?(m.wetT?'WET TYRES ON':'SLICKS ON'):'TYRES…')+(m.dmg>.02?'  ·  REPAIRING':'');
+    if(m.svc>0&&m.tyreDone&&m.fuel>.995&&m.dmg<.01)msg='SERVICE DONE — ACCELERATE TO LEAVE';
+    else if(m.svc>0){const tMsg=m.pitTyre==='keep'?'KEEPING '+TYRES[m.tyreType].name.toUpperCase()+'S':m.tyreDone?TYRES[m.tyreType].name.toUpperCase()+'S ON':'FITTING '+TYRES[m.pitTyre||m.tyreType].name.toUpperCase()+'S…';
+      msg='PIT STOP  ·  FUEL '+Math.round(m.fuel*100)+'%  ·  '+tMsg+(m.dmg>.02?'  ·  REPAIRING':'');}
     else if(m.pl)msg='PIT LANE — LIFT OFF TO STOP, HOLD THROTTLE TO DRIVE THROUGH';
     else if(m.cut)msg='TRACK CUT — GO BACK OR THIS LAP WON\'T COUNT';
     else if(m.fuel<=0)msg='OUT OF FUEL — LIMP TO THE PITS';
     else if((m.fuel<.2||m.tyre<.22||m.dmg>.6)&&Math.floor(G.t*2)%2===0)msg=m.fuel<.2?'LOW FUEL — PIT':m.tyre<.22?'TYRES WORN — PIT':'HEAVY DAMAGE — PIT';
-    if(!msg&&Math.floor(G.t*2)%2===0){if(!m.wetT&&G.wet>.5)msg='TRACK IS WET — PIT FOR WET TYRES';else if(m.wetT&&G.wet<.25&&!G.rain)msg='TRACK IS DRY — PIT FOR SLICKS';}
+    if(!msg&&Math.floor(G.t*2)%2===0){if(m.tyreType!=='wet'&&G.wet>.5)msg='TRACK IS WET — PIT FOR WET TYRES';else if(m.tyreType==='wet'&&G.wet<.25&&!G.rain)msg='TRACK IS DRY — PIT FOR DRY TYRES';}
     if(!msg&&G.noteT>0)msg=G.note;
     if(msg){ctx.font='700 20px "Saira Condensed",sans-serif';const w=ctx.measureText(msg).width+28;ctx.fillStyle='rgba(16,18,22,.84)';ctx.beginPath();ctx.roundRect(VW/2-w/2,VH-48,w,32,6);ctx.fill();ctx.fillStyle='#f4c63d';ctx.fillText(msg,VW/2,VH-31);}
   }
-  if(G.paused){ctx.fillStyle='rgba(16,18,22,.6)';ctx.fillRect(0,0,VW,VH);ctx.font='italic 800 64px "Saira Condensed",sans-serif';ctx.fillStyle='#eef0e6';ctx.fillText('PAUSED',VW/2,VH/2-10);ctx.font='600 18px "Saira",sans-serif';ctx.fillStyle='#f4c63d';ctx.fillText('Space to resume',VW/2,VH/2+34);}
+  if(G.paused&&!G.pitPick){ctx.fillStyle='rgba(16,18,22,.6)';ctx.fillRect(0,0,VW,VH);ctx.font='italic 800 64px "Saira Condensed",sans-serif';ctx.fillStyle='#eef0e6';ctx.fillText('PAUSED',VW/2,VH/2-10);ctx.font='600 18px "Saira",sans-serif';ctx.fillStyle='#f4c63d';ctx.fillText('Space to resume',VW/2,VH/2+34);}
   if(G.state==='done'){ctx.font='italic 800 64px "Saira Condensed",sans-serif';ctx.lineWidth=8;ctx.strokeStyle='rgba(16,18,22,.85)';ctx.strokeText('FINISH',VW/2,VH/2);ctx.fillStyle='#eef0e6';ctx.fillText('FINISH',VW/2,VH/2);}
 }
 function frame(now){
   raf=requestAnimationFrame(frame);
-  if(G.paused){last=now;acc=0;if(!$('race').hidden){draw();audioFrame();}return;}
+  if(G.paused||G.pitPick){last=now;acc=0;if(!$('race').hidden){draw();audioFrame();}return;}
   acc+=Math.min(.1,(now-last)/1000);last=now;
-  while(acc>=1/120&&!$('race').hidden){step(1/120);acc-=1/120;}
+  while(acc>=1/120&&!$('race').hidden&&!G.pitPick&&!G.paused){step(1/120);acc-=1/120;}
   if($('race').hidden)return;
   draw();audioFrame();hudT+=1;if(hudT%6===0)updateHud();
 }
 
+/* ---------- pit modal ---------- */
+let pitFocusIdx=0;
+const pitButtons=()=>[...$('pitGrid').children,$('pitKeep')];
+(function buildPitModal(){
+  const g=$('pitGrid');
+  TYRE_ORDER.forEach((id,i)=>{
+    const ty=TYRES[id],b=document.createElement('button');
+    b.type='button';b.className='pitopt';b.dataset.tyre=id;
+    b.innerHTML=`<span class="pitrec" hidden>REC</span><span class="pitwheel${ty.wet?' wet':''}" style="--tc:${ty.color}"></span><span class="pitname">${ty.name}</span><span class="pithint">${ty.hint}</span><span class="pitk"><kbd>${i+1}</kbd></span>`;
+    b.onclick=()=>choosePitTyre(id);
+    g.appendChild(b);
+  });
+  $('pitKeep').onclick=()=>choosePitTyre('keep');
+})();
+function clearInputs(){keys.up=keys.down=keys.left=keys.right=0;for(const b of $('pad').querySelectorAll('button'))b.classList.remove('on');}
+function closePitMenu(){
+  $('pitModal').hidden=true;
+  if(G)G.pitPick=false;
+  $('pauseBtn').disabled=false;
+  if(document.activeElement&&$('pitModal').contains(document.activeElement))document.activeElement.blur();
+}
+function openPitMenu(){
+  if(!G||$('race').hidden||G.state==='done')return;
+  const m=G.me,rec=recommendTyre(m),ty=TYRES[m.tyreType];
+  G.pitPick=true;clearInputs();$('pauseBtn').disabled=true;
+  tone(300,.1,.18);updateHud();
+  const wx=(G.wet>.6?'Wet':G.wet>.15?'Damp':'Dry')+(G.rain?' · raining':'');
+  $('pitCtx').textContent=`${wx} · Lap ${Math.min(G.laps,m.laps+1)}/${G.laps} · Fuel ${Math.round(m.fuel*100)}% · Body ${Math.round((1-m.dmg)*100)}% · On ${ty.name}s (${Math.round(m.tyre*100)}%)`;
+  for(const b of $('pitGrid').children){
+    const id=b.dataset.tyre,isRec=id===rec;
+    b.classList.toggle('rec',isRec);
+    b.classList.toggle('cur',id===m.tyreType);
+    b.querySelector('.pitrec').hidden=!isRec;
+  }
+  const keepRec=rec==='keep';
+  $('pitKeep').classList.toggle('rec',keepRec);
+  $('pitKeepRec').hidden=!keepRec;
+  $('pitKeepTitle').textContent=`Keep ${ty.name}s (${Math.round(m.tyre*100)}%)`;
+  $('pitKeepTitle').className='pitname'+(m.tyre<.18?' warn':'');
+  $('pitKeepHint').textContent=(m.fuel<.98||m.dmg>.02)?'Skip tyre change · refuel & repair only':'Skip tyre change · leave pit immediately';
+  $('pitModal').hidden=false;
+  pitFocusIdx=Math.max(0,PIT_CHOICES.indexOf(rec));
+  const btns=pitButtons();if(btns[pitFocusIdx])btns[pitFocusIdx].focus();
+}
+function choosePitTyre(choice){
+  if(!G||!G.pitPick)return;
+  G.me.pitTyre=choice;
+  G.me.tyreDone=choice==='keep';
+  clearInputs();closePitMenu();
+  tone(440,.06,.14);
+  updateHud();draw();
+}
+
 /* ---------- input ---------- */
 const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
-function setPause(v){if(!G||$('race').hidden||G.state==='done')return;G.paused=v;$('pauseBtn').textContent=v?'Resume':'Pause';}
+function setPause(v){if(!G||$('race').hidden||G.state==='done'||G.pitPick)return;G.paused=v;$('pauseBtn').textContent=v?'Resume':'Pause';}
 addEventListener('keydown',e=>{
   if($('race').hidden)return;
+  if(G&&G.pitPick){
+    if(e.metaKey||e.ctrlKey||e.altKey||e.code==='Tab')return;
+    if(e.code==='Escape'){e.preventDefault();toGarage();return;}
+    if(e.code==='KeyR'){e.preventDefault();restart();return;}
+    if(e.code==='KeyF'){e.preventDefault();toggleFS();return;}
+    const dm=e.code.match(/^(?:Digit|Numpad)([1-5])$/);
+    if(dm){e.preventDefault();if(!e.repeat)choosePitTyre(PIT_CHOICES[+dm[1]-1]);return;}
+    const btns=pitButtons();
+    if(e.code==='ArrowLeft'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat){pitFocusIdx=(pitFocusIdx+btns.length-1)%btns.length;btns[pitFocusIdx].focus();}return;}
+    if(e.code==='ArrowRight'||e.code==='ArrowDown'){e.preventDefault();if(!e.repeat){pitFocusIdx=(pitFocusIdx+1)%btns.length;btns[pitFocusIdx].focus();}return;}
+    if(e.code==='Enter'||e.code==='Space'){e.preventDefault();if(!e.repeat){const active=document.activeElement,di=btns.indexOf(active);choosePitTyre(PIT_CHOICES[di>=0?di:pitFocusIdx]);}return;}
+    if(e.code==='KeyP'||KM[e.code])e.preventDefault();
+    return;
+  }
   if(KM[e.code]){keys[KM[e.code]]=1;e.preventDefault();}
   else if(e.code==='Space'||e.code==='KeyP'){e.preventDefault();if(!e.repeat)setPause(!G.paused);}
   else if(e.code==='KeyR'){restart();}
@@ -990,14 +1145,14 @@ addEventListener('blur',()=>{keys.up=keys.down=keys.left=keys.right=0;if(G&&G.st
 $('pauseBtn').onclick=()=>{setPause(!G.paused);$('pauseBtn').blur()};
 for(const b of $('pad').querySelectorAll('button')){
   const k=b.dataset.k,set=v=>{keys[k]=v;b.classList.toggle('on',!!v)};
-  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}set(1)});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(G&&G.pitPick)return;try{b.setPointerCapture(e.pointerId)}catch(_){}set(1)});
   for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>set(0));
   b.addEventListener('contextmenu',e=>e.preventDefault());
 }
 function trackQuit(reason){if(G&&!$('race').hidden&&G.state!=='done')track('race_quit',{reason,mode:raceMode(G),track:trackId(G.T),car:G.me.spec.id,diff:G.D.id,laps_done:G.me.laps,laps:G.laps,duration_s:Math.round(G.t)});}
 function startChamp(){CH=newCH();SESS.champs++;track('champ_start',{rounds:CH.tracks.length,quali:CH.quali,car:CARS[sel.car].id,diff:DIFFS[sel.diff].id,laps:sel.laps});}
 function restart(){trackQuit('restart');startRace(G&&G.test?{T:G.T,test:true}:undefined);}
-function toGarage(){trackQuit('quit');cancelAnimationFrame(raf);CH=null;const t=G&&G.test;if(G)G.test=false;show(t?'editor':'garage');audioFrame();if(t)edDraw();else renderTrackList();}
+function toGarage(){trackQuit('quit');cancelAnimationFrame(raf);closePitMenu();CH=null;const t=G&&G.test;if(G)G.test=false;show(t?'editor':'garage');audioFrame();if(t)edDraw();else renderTrackList();}
 $('startBtn').onclick=()=>{audioInit();if(sel.mode)startChamp();else CH=null;startRace()};$('againBtn').onclick=()=>{audioInit();if(CH&&CH.done)startChamp();startRace()};
 const sndLabel=()=>{$('sndBtn').textContent=A.on?'Sound on':'Sound off'};sndLabel();
 $('sndBtn').onclick=()=>{A.on=!A.on;store.set('snd',A.on);audioInit();if(A.master)A.master.gain.value=A.on?.6:0;sndLabel();$('sndBtn').blur()};$('restartBtn').onclick=()=>{restart();$('restartBtn').blur()};
@@ -1099,7 +1254,7 @@ $('edLink').onclick=()=>{const d=ED.def;copyText($('edCode'),shareUrl('track',en
 $('edLoad').onclick=()=>{const o=dec($('edCode').value,'KGP-TRACK:','track');if(o)delete o.id;if(!o||!edOpen(o)){$('edMsg').textContent='That is not a track code or link. It should start with KGP-TRACK:';return;}track('track_load',{theme:ED.def.theme,points:ED.def.pts.length});$('edMsg').textContent='Track loaded. Press Save to keep it.';};
 new ResizeObserver(()=>edDraw()).observe(edc);
 
-$('cv').parentNode.insertBefore($('tower').parentNode,$('cv'));
+$('stageWrap').parentNode.insertBefore($('tower').parentNode,$('stageWrap'));
 /* full screen: optional, the browser or the page's frame may refuse it */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function toggleFS(){
@@ -1127,7 +1282,7 @@ buildGarage();
 applyHash();
 addEventListener('hashchange',()=>{if($('race').hidden)applyHash();});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-window.__kgp={DIFFS,BUILT:()=>BUILT,g:()=>G,ed:()=>ED,edOpen,OVAL,edRefresh,customs:()=>customs,start:startRace,sel,step:(n)=>{for(let i=0;i<n&&G.state!=='done';i++)step(1/120)},auto:v=>{autopilot=v},state:()=>({t:G.t,state:G.state,wet:G.wet,rv:G.rv,wind:G.wind&&G.wind.s,rain:G.rain,quali:G.quali,cars:G.cars.map(c=>({id:c.id,n:c.name+(c.me?c.spec.id:''),laps:c.laps,best:c.best,fin:c.fin,prog:c.prog,dmg:c.dmg,tyre:c.tyre,fuel:c.fuel,stops:c.stops,cuts:c.cuts,wt:c.wetT}))}),draw:()=>draw()};
+window.__kgp={DIFFS,TYRES,BUILT:()=>BUILT,g:()=>G,ed:()=>ED,edOpen,OVAL,edRefresh,customs:()=>customs,start:startRace,sel,choosePitTyre,step:(n)=>{for(let i=0;i<n&&G.state!=='done'&&!G.pitPick;i++)step(1/120)},auto:v=>{autopilot=v},state:()=>({t:G.t,state:G.state,pitPick:G.pitPick,wet:G.wet,rv:G.rv,wind:G.wind&&G.wind.s,rain:G.rain,quali:G.quali,cars:G.cars.map(c=>({id:c.id,n:c.name+(c.me?c.spec.id:''),laps:c.laps,best:c.best,fin:c.fin,prog:c.prog,dmg:c.dmg,tyre:c.tyre,tyreType:c.tyreType,pitTyre:c.pitTyre,tyreDone:c.tyreDone,fuel:c.fuel,stops:c.stops,cuts:c.cuts,wt:c.tyreType==='wet'}))}),draw:()=>draw()};
 })();
 </script>
 
