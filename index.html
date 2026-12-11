@@ -266,7 +266,7 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
       <div class="row"><button class="ghost sm" id="editCarBtn">Edit team</button></div>
       <div id="carEd" class="panel" hidden>
         <div class="fields">
-          <label>Team name<input id="ceName" type="text" maxlength="16"></label>
+          <label>Team name<input id="ceName" type="text" maxlength="18"></label>
           <label>Body<input id="ceBody" type="color"></label><label>Wings<input id="ceWing" type="color"></label><label>Stripe<input id="ceTrim" type="color"></label><label>Helmet<input id="ceHelm" type="color"></label>
         </div>
         <div class="fields">
@@ -408,16 +408,16 @@ const TRACKS=[
    pts:[[753,574],[961,519],[978,511],[987,504],[997,489],[997,477],[994,465],[968,432],[962,416],[965,398],[980,366],[988,337],[988,307],[985,289],[979,272],[963,247],[936,222],[910,208],[870,195],[813,178],[412,74],[394,71],[382,73],[372,77],[363,85],[357,96],[351,113],[341,172],[343,202],[353,230],[371,254],[393,274],[543,384],[596,423],[609,435],[621,456],[625,480],[620,509],[610,531],[593,547],[577,555],[559,560],[536,563],[512,564],[494,563],[482,560],[469,548],[466,536],[474,501],[472,484],[461,469],[451,463],[439,461],[427,463],[411,471],[367,512],[342,528],[324,532],[312,533],[301,531],[290,526],[282,517],[279,512],[279,500],[283,489],[294,475],[327,448],[333,439],[340,422],[344,392],[337,363],[321,338],[293,316],[201,260],[184,253],[172,253],[161,258],[149,271],[133,310],[124,339],[123,368],[133,421],[142,450],[159,488],[173,515],[197,549],[209,563],[222,575],[238,584],[255,590],[290,597],[368,602],[448,627],[532,628],[573,623],[648,600]]}
 ];
 const CARS=[
-  {id:'arrow',name:'Arrow GP',body:'formula',color:'#f2c230',dark:'#2a2a2e',trim:'#1d1d22',top:296,power:244,lat:580,
-   drivers:[{name:'Ilse',skill:{harbour:.99,pinewood:.92,dune:.91,monza:.97,spa:1.0,silverstone:.98,interlagos:.93,monaco:.92,bahrain:0.99,sepang:0.95,hungary:0.93}},{name:'Juno',skill:{harbour:.93,pinewood:.985,dune:.93,monza:.93,spa:.95,silverstone:.96,interlagos:.94,monaco:.93,bahrain:0.94,sepang:0.98,hungary:0.97}}]},
-  {id:'vento',name:'Vento GP',body:'formula',color:'#d8352b',dark:'#8e1f19',trim:'#ffffff',top:284,power:224,lat:548,
-   drivers:[{name:'Marek',skill:{harbour:.92,pinewood:.95,dune:1.02,monza:.96,spa:.97,silverstone:.93,interlagos:1.02,monaco:.95,bahrain:1.02,sepang:0.96,hungary:0.94}},{name:'Tomo',skill:{harbour:1.0,pinewood:.97,dune:.94,monza:1.0,spa:.94,silverstone:.98,interlagos:.95,monaco:.99,bahrain:0.95,sepang:0.99,hungary:1.0}}]},
-  {id:'bison',name:'Bison GP',body:'formula',color:'#ef7d1a',dark:'#a8530b',trim:'#17181c',top:298,power:212,lat:490,
-   drivers:[{name:'Dale',skill:{harbour:1.03,pinewood:.90,dune:.96,monza:1.06,spa:.97,silverstone:.95,interlagos:.93,monaco:.90,bahrain:1.03,sepang:1.0,hungary:0.91}},{name:'Rhea',skill:{harbour:.97,pinewood:.93,dune:1.04,monza:1.0,spa:1.0,silverstone:.96,interlagos:.98,monaco:.92,bahrain:0.97,sepang:0.94,hungary:0.96}}]},
-  {id:'pip',name:'Pip GP',body:'formula',color:'#3fae54',dark:'#27733a',trim:'#f4f4ee',top:254,power:238,lat:615,
-   drivers:[{name:'Nell',skill:{harbour:.90,pinewood:1.015,dune:.94,monza:.90,spa:.96,silverstone:.97,interlagos:.98,monaco:1.06,bahrain:0.91,sepang:0.95,hungary:1.05}},{name:'Kofi',skill:{harbour:.96,pinewood:.985,dune:1.0,monza:.93,spa:.99,silverstone:1.0,interlagos:.96,monaco:1.0,bahrain:0.96,sepang:1.03,hungary:0.98}}]},
-  {id:'brick',name:'Brick GP',body:'formula',color:'#3477c9',dark:'#224f8a',trim:'#cfd6de',top:262,power:210,lat:515,
-   drivers:[{name:'Olaf',skill:{harbour:.92,pinewood:.95,dune:1.06,monza:.95,spa:1.0,silverstone:.96,interlagos:1.03,monaco:.96,bahrain:1.01,sepang:0.93,hungary:0.95}},{name:'Bea',skill:{harbour:.98,pinewood:1.035,dune:.96,monza:.97,spa:.96,silverstone:1.06,interlagos:.98,monaco:1.0,bahrain:0.93,sepang:1.0,hungary:0.99}}]}
+  {id:'mercer',name:'Mercer GP',body:'formula',color:'#aebecd',dark:'#1b2129',trim:'#00d2be',helmet:'#00d2be',top:296,power:244,lat:580,
+   drivers:[{name:'Georg',skill:{harbour:.99,pinewood:.92,dune:.91,monza:.97,spa:1.0,silverstone:.98,interlagos:.93,monaco:.92,bahrain:0.99,sepang:0.95,hungary:0.93}},{name:'Anton',skill:{harbour:.93,pinewood:.985,dune:.93,monza:.93,spa:.95,silverstone:.96,interlagos:.94,monaco:.93,bahrain:0.94,sepang:0.98,hungary:0.97}}]},
+  {id:'rossa',name:'Scuderia Rossa GP',body:'formula',color:'#d9232e',dark:'#6e0f14',trim:'#f7f7f2',helmet:'#f4c63d',top:284,power:224,lat:548,
+   drivers:[{name:'Carlo',skill:{harbour:.92,pinewood:.95,dune:1.02,monza:.96,spa:.97,silverstone:.93,interlagos:1.02,monaco:.95,bahrain:1.02,sepang:0.96,hungary:0.94}},{name:'Luca',skill:{harbour:1.0,pinewood:.97,dune:.94,monza:1.0,spa:.94,silverstone:.98,interlagos:.95,monaco:.99,bahrain:0.95,sepang:0.99,hungary:1.0}}]},
+  {id:'redbison',name:'Red Bison GP',body:'formula',color:'#2b64e3',dark:'#132968',trim:'#ffd21f',helmet:'#e62e2d',top:298,power:212,lat:490,
+   drivers:[{name:'Maxen',skill:{harbour:1.03,pinewood:.90,dune:.96,monza:1.06,spa:.97,silverstone:.95,interlagos:.93,monaco:.90,bahrain:1.03,sepang:1.0,hungary:0.91}},{name:'Isaak',skill:{harbour:.97,pinewood:.93,dune:1.04,monza:1.0,spa:1.0,silverstone:.96,interlagos:.98,monaco:.92,bahrain:0.97,sepang:0.94,hungary:0.96}}]},
+  {id:'mclorne',name:'McLorne GP',body:'formula',color:'#ff8a14',dark:'#1e2229',trim:'#1e2229',helmet:'#38bdf8',top:254,power:238,lat:615,
+   drivers:[{name:'Lanny',skill:{harbour:.90,pinewood:1.015,dune:.94,monza:.90,spa:.96,silverstone:.97,interlagos:.98,monaco:1.06,bahrain:0.91,sepang:0.95,hungary:1.05}},{name:'Oskar',skill:{harbour:.96,pinewood:.985,dune:1.0,monza:.93,spa:.99,silverstone:1.0,interlagos:.96,monaco:1.0,bahrain:0.96,sepang:1.03,hungary:0.98}}]},
+  {id:'arden',name:'Arden Martin',body:'formula',color:'#119668',dark:'#084a35',trim:'#c9f227',helmet:'#c9f227',top:262,power:210,lat:515,
+   drivers:[{name:'Nando',skill:{harbour:.92,pinewood:.95,dune:1.06,monza:.95,spa:1.0,silverstone:.96,interlagos:1.03,monaco:.96,bahrain:1.01,sepang:0.93,hungary:0.95}},{name:'Laird',skill:{harbour:.98,pinewood:1.035,dune:.96,monza:.97,spa:.96,silverstone:1.06,interlagos:.98,monaco:1.0,bahrain:0.93,sepang:1.0,hungary:0.99}}]}
 ];
 const DIFFS=[{id:'easy',name:'Easy',m:1,rl:.5,c:.68,b:.78,p:.98},{id:'fair',name:'Fair',m:1,rl:.8,c:.74,b:.82,p:1},{id:'fierce',name:'Fierce',m:1,rl:1,c:.8,b:.88,p:1.02},{id:'expert',name:'Expert',m:1,rl:1,c:.88,b:.94,p:1.05},{id:'legend',name:'Legend',m:1,rl:1,c:.95,b:1,p:1.08}];
 const LAPS=[5,8,10,15];
@@ -595,7 +595,7 @@ const shareUrl=(k,v)=>(/^https?:$/.test(location.protocol)?location.origin+locat
 function copyText(area,text,msgEl,okMsg){area.value=text;area.focus();area.select();
   const ok=()=>{msgEl.textContent=okMsg||'Code copied. Paste it anywhere to keep or share it.'},no=()=>{msgEl.textContent='The code is selected in the box: copy it with Ctrl/Cmd+C.'};
   try{navigator.clipboard.writeText(text).then(ok,no);}catch(e){no();}}
-const FACTORY=CARS.map(s=>({name:s.name,color:s.color,dark:s.dark,trim:s.trim,helmet:'#f4c63d',top:s.top,power:s.power,lat:s.lat}));
+const FACTORY=CARS.map(s=>({name:s.name,color:s.color,dark:s.dark,trim:s.trim,helmet:s.helmet||'#f4c63d',top:s.top,power:s.power,lat:s.lat}));
 const RNG={top:[240,305],power:[195,250],lat:[470,625]},SETUP=['top','power','lat'];
 const norm=(k,v)=>clamp((v-RNG[k][0])/(RNG[k][1]-RNG[k][0]),0,1),denorm=(k,n)=>Math.round(RNG[k][0]+n*(RNG[k][1]-RNG[k][0]));
 const pointsOf=f=>SETUP.reduce((a,k)=>a+Math.round(norm(k,f[k])*100),0);
@@ -605,7 +605,7 @@ const HEX=/^#[0-9a-f]{6}$/i;
 function applyTeam(i,e){
   const s=CARS[i];Object.assign(s,FACTORY[i]);
   if(!e||typeof e!=='object')return;
-  const nm=cleanName(e.name,16);if(nm)s.name=nm;
+  const nm=cleanName(e.name,18);if(nm)s.name=nm;
   for(const k of['color','dark','trim','helmet'])if(HEX.test(e[k]))s[k]=e[k];
   const n={};for(const k of SETUP)n[k]=Number.isFinite(+e[k])&&e[k]!==null&&e[k]!==''?clamp(Math.round(+e[k]),0,100):null;
   if(SETUP.every(k=>n[k]!=null)){const sum=n.top+n.power+n.lat,b=budgetOf(i);if(sum>b)for(const k of SETUP)n[k]=Math.floor(n[k]*b/sum);for(const k of SETUP)s[k]=denorm(k,n[k]/100);}
@@ -1275,7 +1275,7 @@ function applyHash(){
     let val;try{val=decodeURIComponent(mm[2]);}catch(e){continue;}
     if(mm[1]==='circuit'){const k=BUILT.findIndex(t=>t.id===val);if(k>=0){sel.track=k;store.set('track',k);updateTracks();}}
     else if(mm[1]==='track'){const o=decRaw(val);if(o){delete o.id;if(edOpen(o)){track('track_load',{theme:ED.def.theme,points:ED.def.pts.length,via:'link'});if(!ED.issues.length)$('edMsg').textContent='Shared track loaded — press Test drive to try it or Save to add it to your garage.';}}}
-    else if(mm[1]==='car'){const o=decRaw(val);if(o&&typeof o==='object'){show('garage');$('carEd').hidden=false;ceOpen();$('ceCode').value='KGP-CAR:'+enc(o);$('ceMsg').textContent='Shared car "'+(cleanName(o.name,16)||'Custom')+'" ready — pick a team above and press Load code to apply it.';}}
+    else if(mm[1]==='car'){const o=decRaw(val);if(o&&typeof o==='object'){show('garage');$('carEd').hidden=false;ceOpen();$('ceCode').value='KGP-CAR:'+enc(o);$('ceMsg').textContent='Shared car "'+(cleanName(o.name,18)||'Custom')+'" ready — pick a team above and press Load code to apply it.';}}
   }
 }
 buildGarage();
