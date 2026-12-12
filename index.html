@@ -244,6 +244,10 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
 .pitwheel.wet{background:#234e7c;box-shadow:inset 0 0 0 3px #234e7c,0 0 0 2px #101216}
 .pitname{font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase;line-height:1}
 .pithint{font-size:12px;color:var(--dim);line-height:1.25}
+.pitstats{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:4px 6px;align-items:center;margin-top:4px;font-family:var(--display);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-variant-numeric:tabular-nums}
+.pitstats .bar{height:5px}
+.pitstats .psval{color:var(--chalk);text-align:right;min-width:3.4ch}
+.pitstats .psval.warn{color:var(--kerb)}
 .pitk{opacity:.75}
 .pitopt .pitk{margin-top:auto;align-self:flex-end}
 .pitkeep{flex-direction:row;justify-content:flex-start;align-items:center;text-align:left;padding:10px 12px;gap:6px 12px;flex-wrap:wrap}
@@ -806,7 +810,9 @@ function startRace(opt){
 }
 const wrap=(d,N)=>{d%=N;if(d>N/2)d-=N;if(d<-N/2)d+=N;return d};
 const gripF=c=>.62+.38*Math.min(1,c.tyre/.55);
-const tyreLat=c=>{const t=TYRES[c.tyreType];return t.wet?t.grip+.06*G.wet:t.grip*(1-.38*G.wet);};
+const compoundGrip=(t,w)=>t.wet?t.grip+.06*w:t.grip*(1-.38*w);
+const compoundWear=(t,w)=>t.wear*(t.wet?1+1.3*(1-w):1-.35*w);
+const tyreLat=c=>compoundGrip(TYRES[c.tyreType],G.wet);
 const tyreBrk=c=>{const t=TYRES[c.tyreType];return t.wet?t.brk:t.brk*(1-.25*G.wet);};
 function recommendStartTyre(){
   if(G.rain||G.wet>.5)return 'wet';
@@ -856,7 +862,7 @@ function drive(c,thr,brk,steer,dt){
   if(G.state==='race'&&!c.fin){
     c.fuel=Math.max(0,c.fuel-thr*dt/(T.lapRef*5.6));
     const ty=TYRES[c.tyreType];
-    c.tyre=Math.max(0,c.tyre-(Math.abs(vf)*dt/(T.L*9.5)+c.slip*dt/10000*(road?1:.3))*T.wear*ty.wear*(ty.wet?1+1.3*(1-G.wet):1-.35*G.wet));
+    c.tyre=Math.max(0,c.tyre-(Math.abs(vf)*dt/(T.L*9.5)+c.slip*dt/10000*(road?1:.3))*T.wear*compoundWear(ty,G.wet));
   }
   if((c.slip>48||(brk&&vf>120))&&Math.abs(vf)+c.slip>60&&(c.me||!G.quali)){
     const g=G.lg;g.fillStyle=road?'rgba(15,15,18,.11)':T.th.skid;g.globalAlpha=road?1:.16;
@@ -1100,7 +1106,7 @@ const pitButtons=()=>G&&G.pitMode==='start'?[...$('pitGrid').children]:[...$('pi
   TYRE_ORDER.forEach((id,i)=>{
     const ty=TYRES[id],b=document.createElement('button');
     b.type='button';b.className='pitopt';b.dataset.tyre=id;
-    b.innerHTML=`<span class="pitrec" hidden>REC</span><span class="pitwheel${ty.wet?' wet':''}" style="--tc:${ty.color}"></span><span class="pitname">${ty.name}</span><span class="pithint">${ty.hint}</span><span class="pitk"><kbd>${i+1}</kbd></span>`;
+    b.innerHTML=`<span class="pitrec" hidden>REC</span><span class="pitwheel${ty.wet?' wet':''}" style="--tc:${ty.color}"></span><span class="pitname">${ty.name}</span><span class="pithint">${ty.hint}</span><span class="pitstats"><span class="pslbl">Grip</span><span class="bar"><i data-bar="grip"></i></span><span class="psval" data-val="grip"></span><span class="pslbl">Wear</span><span class="bar"><i data-bar="wear"></i></span><span class="psval" data-val="wear"></span></span><span class="pitk"><kbd>${i+1}</kbd></span>`;
     b.onclick=()=>choosePitTyre(id);
     g.appendChild(b);
   });
@@ -1132,6 +1138,15 @@ function openTyreMenu(mode){
     b.classList.toggle('rec',isRec);
     b.classList.toggle('cur',!isStart&&id===m.tyreType);
     b.querySelector('.pitrec').hidden=!isRec;
+    const t=TYRES[id],gr=compoundGrip(t,G.wet),wr=compoundWear(t,G.wet);
+    const gw=Math.round(clamp((gr-.5)/.62,.08,1)*100),ww=Math.round(clamp(wr/1.8,.08,1)*100);
+    const gWarn=gr<.75,wWarn=wr>1.6;
+    const gb=b.querySelector('[data-bar="grip"]'),wb=b.querySelector('[data-bar="wear"]');
+    const gv=b.querySelector('[data-val="grip"]'),wv=b.querySelector('[data-val="wear"]');
+    gb.style.width=gw+'%';gb.className=gWarn?'warn':'';
+    wb.style.width=ww+'%';wb.className=wWarn?'warn':'';
+    gv.textContent=Math.round(gr*100)+'%';gv.className='psval'+(gWarn?' warn':'');
+    wv.textContent=Math.round(wr*100)+'%';wv.className='psval'+(wWarn?' warn':'');
   }
   $('pitKeep').hidden=isStart;
   if(!isStart){
@@ -1140,7 +1155,9 @@ function openTyreMenu(mode){
     $('pitKeepRec').hidden=!keepRec;
     $('pitKeepTitle').textContent=`Keep ${ty.name}s (${Math.round(m.tyre*100)}%)`;
     $('pitKeepTitle').className='pitname'+(m.tyre<.18?' warn':'');
-    $('pitKeepHint').textContent=(m.fuel<.98||m.dmg>.02)?'Skip tyre change · refuel & repair only':'Skip tyre change · leave pit immediately';
+    const kGr=gripF(m)*compoundGrip(ty,G.wet),kWr=compoundWear(ty,G.wet);
+    const kBase=(m.fuel<.98||m.dmg>.02)?'Skip tyre change · refuel & repair only':'Skip tyre change · leave pit immediately';
+    $('pitKeepHint').textContent=`Grip ${Math.round(kGr*100)}% · Wear ${Math.round(kWr*100)}% · ${kBase}`;
   }
   $('pitFoot').innerHTML=`<kbd>1</kbd>–<kbd>${isStart?4:5}</kbd> or click to pick · <kbd>←</kbd><kbd>→</kbd> + <kbd>Enter</kbd>`;
   $('pitModal').hidden=false;
