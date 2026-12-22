@@ -13,10 +13,11 @@
 | Weather, wind | Sent once at race start, then computed locally by everyone |
 | Host leaves | The next player takes over the AI cars, even mid-race |
 | Backend | A small WebSocket relay with no physics and no database |
-| Hosting | **Cloudflare Durable Objects**. Cloud Run is a documented alternative. |
+| Hosting | **Cloudflare Durable Objects** (decided). The Cloud Run comparison is kept for reference. |
+| Measurement | PostHog events for multiplayer, live before the feature is announced |
 | Deployment | GitHub Actions deploys `relay/` on merge to `main`. The game still deploys through GitHub Pages. |
 
-**Accepted trade-off:** each client is trusted with its own car, so cheating is possible (section 8). That is fine for private rooms, and tolerable for casual public races with basic checks. Only competitive, ranked play would need server-side physics, which is out of scope.
+**Accepted trade-off:** each client is trusted with its own car, so cheating is possible (section 9). That is fine for private rooms, and tolerable for casual public races with basic checks. Only competitive, ranked play would need server-side physics, which is out of scope.
 
 ### What changed from revision 1
 
@@ -27,7 +28,8 @@
 - The message cap goes from 2 KB to 16 KB, and room codes from 4 to 6 characters.
 - Costs are corrected and extended to 10-player rooms (section 6).
 - Deployment on merge is added (section 5).
-- The ways to cheat are listed (section 8), and a public "Quick race" is an optional milestone (section 9).
+- PostHog measurement has its own milestone (section 8).
+- The ways to cheat are listed (section 9), and a public "Quick race" is an optional milestone (section 10).
 
 ## 2. Netcode
 
@@ -182,6 +184,10 @@ storage = "sqlite"          # required on the free plan
 name = "JOIN_LIMIT"
 namespace_id = "1001"
 simple = { limit = 20, period = 60 }
+
+[observability.logs]
+enabled = true
+invocation_logs = false     # otherwise every relayed message may be logged
 ```
 
 This uses the newer `exports` syntax instead of `migrations`. Once deployed with it, a Worker can't go back to `migrations`.
@@ -208,7 +214,7 @@ flowchart LR
 - **Clients reconnect automatically**, so a deploy during a race should be a short hiccup.
 - **To undo, revert the pull request.** The pipeline then redeploys the previous version.
 
-### Option A: Cloudflare (recommended)
+### Cloudflare (chosen)
 
 **One-time setup**
 
@@ -298,9 +304,9 @@ It must be extended with the create/join handshake once that exists.
 
 > Cloudflare's own Git integration, *Workers Builds*, is a no-YAML alternative with a root directory and watch paths. GitHub Actions is preferred here because the pipeline stays in the repo and runs the smoke tests.
 
-### Option B: Google Cloud Run
+### Google Cloud Run (not chosen, kept for reference)
 
-Choose this only to avoid a new vendor. Use one option, not both: two live relays would split players. The game code is identical, but `worker.js` is replaced by a small Node `server.js` using `ws` that listens on `$PORT`, with a `start` script in `package.json`.
+Skip this section unless the decision changes. It would replace Cloudflare, not run beside it: two live relays would split players. The game code would be identical, but `worker.js` is replaced by a small Node `server.js` using `ws` that listens on `$PORT`, with a `start` script in `package.json`.
 
 **One-time setup**
 
@@ -415,11 +421,77 @@ Most of a relay's traffic is outgoing, which Cloudflare doesn't charge for and G
 
 - **Fail gracefully.** If the relay is down or over quota, show "Multiplayer is full, try again later". Single-player is unaffected.
 - **Watch spending.** Set billing alerts, and remember they warn but don't cap.
-- **Measure.** Add PostHog events for room created, room joined, race finished with player count, and connection lost. Never send room codes or nicknames.
+- **Measure.** See the next section.
 - **First lever:** drop from 20 to 15 updates/s. That cuts requests by 25%, and extrapolation hides the difference.
-- **Not now:** binary messages, rankings, server-side physics. Casual public races are an optional later milestone (section 9).
+- **Not now:** binary messages, rankings, server-side physics. Casual public races are an optional later milestone (section 10).
 
-## 8. Cheating
+## 8. Measuring multiplayer with PostHog
+
+The goal is to answer "what went wrong, for whom, and how often?" without watching anyone play. It extends the existing `track()` function and keeps the current privacy settings (cookieless, no profiles).
+
+### Extend the existing events
+
+Online races also send `race_start`, `race_finish` and `race_quit`, so current charts keep working. They gain these properties:
+
+| Property | Meaning |
+|---|---|
+| `online` | `true` for multiplayer. Filter on it to separate the two modes. |
+| `race_id` | Random ID made by the host for each race. Links the events of all its players. |
+| `humans` | Number of human players at the start |
+| `is_host` | Whether this browser was the host |
+| `proto` | Protocol version |
+
+### New events
+
+| Event | When | Properties |
+|---|---|---|
+| `mp_room_create` | Room opened | |
+| `mp_room_join` | Joined a room | `via` (link or code), `as` (driver or spectator), `connect_ms` |
+| `mp_join_fail` | Could not create or join | `reason`: `not_found`, `full`, `rate_limited`, `version`, `relay_down`, `timeout` |
+| `mp_lobby_leave` | Left before any race started | `wait_s`, `humans` |
+| `mp_disconnect` | Connection lost | `phase` (lobby, race, results), `close_code`, `hidden` (tab in background) |
+| `mp_reconnect` | Reconnection finished | `ok`, `away_ms`, `attempts` |
+| `mp_host_change` | This browser became host | `phase`, `reason` (left, silent) |
+| `mp_net_summary` | Once per player at the end of a race, or on leaving it | See below |
+| `mp_error` | Unexpected error in the multiplayer code | `where`, `code`. Fixed names only, never raw messages. |
+
+**`mp_net_summary`** is the one that shows whether racing feels right:
+
+| Property | Shows |
+|---|---|
+| `rtt_p50`, `rtt_p95` | Delay to the relay and back, in ms |
+| `age_p50`, `age_p95` | How old rivals' data was when used, in ms |
+| `corr_p95` | How far rivals jumped when corrected, in px. Above 15 px, contacts look wrong. |
+| `gaps` | Times a rival sent nothing for more than 0.5 s |
+| `fps_p50` | Whether the device was the problem, not the network |
+| `takeovers` | Cars the AI took over |
+| `hidden_s` | Seconds spent in the background |
+| `rejected` | Messages dropped by validation |
+
+### Rules
+
+- **One summary per race, never an event per message.** Expect about 4–5 events per player per race. PostHog includes 1 million events a month, then charges $0.00005 each, so 10,000 four-player races use roughly 160,000–200,000 events.
+- **Never send room codes, nicknames, tokens or IP addresses.** Room codes are in the page address after `#`. PostHog drops that part with the current `defaults: '2026-08-30'`, but set `disable_capture_url_hashes: true` explicitly so a later change can't expose them.
+- Send the summary with the existing `BEACON` option when the page closes, or the worst sessions go missing.
+- Analytics only run on `antodippo.com`. Locally, make `track()` print to the console so events can be checked while developing.
+- Players who block analytics are invisible. The relay's Cloudflare logs cover part of that gap: log room opened and closed, host changes, rejected joins and errors, without codes or names.
+
+### Dashboard: "Multiplayer health"
+
+| Question | Chart | Investigate when |
+|---|---|---|
+| Can people get in? | `mp_join_fail` by `reason`, against `mp_room_join` | Over 5% of attempts fail |
+| Do lobbies become races? | Funnel: room created → race started → race finished | Under half of the rooms start a race |
+| Do races finish? | Online `race_finish` against `race_start` | Much lower than single-player |
+| Do connections hold? | `mp_disconnect` per race, and the share of `mp_reconnect` with `ok` | Under 90% recover |
+| Does it feel fair? | `corr_p95` and `rtt_p95`, by device type and country | `corr_p95` over 15 px |
+| Is it popular? | Distinct `race_id` per day, by `humans` | Several at once: consider "Quick race" |
+
+These thresholds are starting guesses. Adjust them after the first weeks.
+
+Add a PostHog alert on `mp_join_fail` with reason `relay_down`: it is the first sign that the relay is broken or over quota.
+
+## 9. Cheating
 
 The relay forwards messages without judging them, and each browser is believed about its own car. Anyone who can open the browser console can exploit that. `window.__kgp.g()` already exposes the whole race state, but hiding it would only slow a cheater down.
 
@@ -457,7 +529,7 @@ The relay forwards messages without judging them, and each browser is believed a
 - **Public races:** apply the checks above. After repeated violations, each browser reports the player, and the relay removes them when most of the other humans agree. With only two humans there is no majority, so each can only leave.
 - **Rankings or prizes:** not with this architecture. These checks stop casual cheating, not a determined person.
 
-## 9. Optional: public "Quick race"
+## 10. Optional: public "Quick race"
 
 One button that puts strangers in the same race. It has no accounts and no rankings, so there is little to gain by cheating.
 
@@ -466,7 +538,7 @@ One button that puts strangers in the same race. It has no accounts and no ranki
 - **Matchmaker:** one extra Durable Object listing open public rooms. It places a player in a waiting room or creates one. Rooms report when they open, fill up, start and close.
 - **Automatic start:** a 20-second countdown from the first player, with AI in the empty seats. Nobody has to press start.
 - **Fixed settings:** the matchmaker picks a built-in circuit, 5 laps and one difficulty. The relay picks the weather and grid. No custom tracks.
-- **Cheating checks:** those in section 8.
+- **Cheating checks:** those in section 9.
 - **Protection from strangers:** preset nicknames instead of free text, no chat, and removal of players idle for 20 s, whose cars go to the AI.
 - **Distance:** a room runs near the player who creates it, so prefer rooms on the same continent.
 
@@ -480,7 +552,7 @@ Build it only when the PostHog data shows several private rooms active at the sa
 
 Physics and AI running on the server, game code shared between browser and server, prediction and correction in the browser, plus accounts and a database for rankings. That breaks two of this project's constraints, so treat it as a separate project.
 
-## 10. Roadmap
+## 11. Roadmap
 
 Each milestone is one or more small pull requests that leave single-player working.
 
@@ -492,23 +564,26 @@ Each milestone is one or more small pull requests that leave single-player worki
    *Done when* merging a relay change deploys it, and the 20:1 question is answered.
 4. **Online MVP.** Lobby, room links, reconnection, host handover, spectators, version check, error states.
    *Done when* four people on different networks, one on a phone, finish a race in which the host leaves midway.
-5. **Championship.**
+5. **Measurement** (section 8). PostHog events, the "Multiplayer health" dashboard and the `relay_down` alert.
+   *Done when* a test race with a forced disconnect, a host change and a failed join shows up correctly in PostHog, with no room codes or nicknames in any event. **Don't announce multiplayer before this is live.**
+6. **Championship.**
    - Sync the calendar by track ID. `CH.tracks` stores indices, which differ between players with custom tracks.
    - Qualify simultaneously, with other humans shown as ghosts.
    - The host sends the full `CH` after each session, so standings survive a handover.
    - Add a "ready" counter between rounds.
-6. **Optional: public "Quick race"** (section 9). Matchmaker, automatic start, cheating checks, preset nicknames.
+7. **Optional: public "Quick race"** (section 10). Matchmaker, automatic start, cheating checks, preset nicknames.
    *Start when* several private rooms are regularly active at once. *Done when* a lone player is racing within 20 seconds and two strangers land in the same race.
-7. **Later, if people play:** custom setups, name tags, choosing pit tyres before stopping.
+8. **Later, if people play:** custom setups, name tags, choosing pit tyres before stopping.
 
-## 11. Open questions
+## 12. Open questions
 
 - Does the 20:1 discount apply to Cloudflare's free plan? (Milestone 3)
 - Is the rate-limit binding available on the free plan? The docs don't say. If not, limit inside the Worker. (Milestone 3)
-- How strict can the cheating checks be before they punish players with bad connections? (Milestone 6)
+- How strict can the cheating checks be before they punish players with bad connections? (Milestone 7)
 - Is 3 s the right silence threshold before AI takes over? (Milestone 4)
 
 ## Sources
 
 - Cloudflare: [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/), [limits](https://developers.cloudflare.com/durable-objects/platform/limits/), [lifecycle](https://developers.cloudflare.com/durable-objects/concepts/durable-object-lifecycle/), [WebSockets](https://developers.cloudflare.com/durable-objects/best-practices/websockets/), [class exports and migrations](https://developers.cloudflare.com/durable-objects/reference/durable-objects-migrations/), [rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/), [GitHub Actions](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/), [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)
+- PostHog: [pricing](https://posthog.com/pricing). Cloudflare: [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
 - Google Cloud: [Cloud Run pricing](https://cloud.google.com/run/pricing), [network pricing](https://cloud.google.com/vpc/network-pricing), [WebSockets](https://docs.cloud.google.com/run/docs/triggering/websockets), [maximum instances](https://docs.cloud.google.com/run/docs/configuring/max-instances), [deploying from source](https://docs.cloud.google.com/run/docs/deploying-source-code), [auth action](https://github.com/google-github-actions/auth), [deploy-cloudrun action](https://github.com/google-github-actions/deploy-cloudrun)
