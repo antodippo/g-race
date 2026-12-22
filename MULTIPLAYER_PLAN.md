@@ -16,7 +16,7 @@
 | Hosting | **Cloudflare Durable Objects**. Cloud Run is a documented alternative. |
 | Deployment | GitHub Actions deploys `relay/` on merge to `main`. The game still deploys through GitHub Pages. |
 
-**Accepted trade-off:** each client is trusted with its own car, so cheating is possible. That is fine for private rooms. Public matchmaking would need server-side physics, which is out of scope.
+**Accepted trade-off:** each client is trusted with its own car, so cheating is possible (section 8). That is fine for private rooms, and tolerable for casual public races with basic checks. Only competitive, ranked play would need server-side physics, which is out of scope.
 
 ### What changed from revision 1
 
@@ -27,6 +27,7 @@
 - The message cap goes from 2 KB to 16 KB, and room codes from 4 to 6 characters.
 - Costs are corrected and extended to 10-player rooms (section 6).
 - Deployment on merge is added (section 5).
+- The ways to cheat are listed (section 8), and a public "Quick race" is an optional milestone (section 9).
 
 ## 2. Netcode
 
@@ -416,9 +417,70 @@ Most of a relay's traffic is outgoing, which Cloudflare doesn't charge for and G
 - **Watch spending.** Set billing alerts, and remember they warn but don't cap.
 - **Measure.** Add PostHog events for room created, room joined, race finished with player count, and connection lost. Never send room codes or nicknames.
 - **First lever:** drop from 20 to 15 updates/s. That cuts requests by 25%, and extrapolation hides the difference.
-- **Not now:** binary messages, public matchmaking, server-side physics.
+- **Not now:** binary messages, rankings, server-side physics. Casual public races are an optional later milestone (section 9).
 
-## 8. Roadmap
+## 8. Cheating
+
+The relay forwards messages without judging them, and each browser is believed about its own car. Anyone who can open the browser console can exploit that. `window.__kgp.g()` already exposes the whole race state, but hiding it would only slow a cheater down.
+
+### What a player could do
+
+| Cheat | How | Basic check by the other browsers |
+|---|---|---|
+| Endless fuel, fresh tyres, no damage | Edit their own car's state | Partial: fuel, tyres and damage may only improve during a pit stop |
+| Too much speed or grip | Edit the car's stats or the physics | Partial: reject speeds clearly above the car's maximum, including slipstream |
+| Teleporting, cutting the track | Send false positions | Yes: reject jumps larger than the speed allows, allowing for lag |
+| False lap or finish time | Send a false `lap` message | Yes: compare with the laps and time they observed |
+| Slowing down their race clock | Run the game slower than real time | Yes: compare the sender's `t` with elapsed time |
+| Skipping pit service time | Edit the service timer | Partial: compare the time spent stopped with the service received |
+| Ramming without consequences | Ignore their own damage, or place their car on others | Partial: the jump check stops the worst cases |
+| Automatic driving | Let a script press the keys, or use the built-in `autopilot` | No |
+| Dropping out on purpose | Disconnect so the AI drives | No, and it gains little |
+
+### What the host could also do
+
+| Cheat | Basic check |
+|---|---|
+| Slow down the AI cars, or use them to block | No reliable check |
+| Send a false final classification | Yes: compare with the `lap` messages everyone received |
+| Choose favourable weather or grid positions | No in private rooms. In public races the relay can choose them. |
+
+### What nobody can do through the relay
+
+- Drive another player's car or speak in their name, because the relay stamps the sender's ID on every message.
+- Send host-only messages without being the host.
+- Run code in another player's browser, **as long as** received names and tracks are cleaned as described in section 3.
+
+### Policy
+
+- **Private rooms:** no anti-cheat. Friends can sort it out, and strict checks would punish bad connections.
+- **Public races:** apply the checks above. After repeated violations, each browser reports the player, and the relay removes them when most of the other humans agree. With only two humans there is no majority, so each can only leave.
+- **Rankings or prizes:** not with this architecture. These checks stop casual cheating, not a determined person.
+
+## 9. Optional: public "Quick race"
+
+One button that puts strangers in the same race. It has no accounts and no rankings, so there is little to gain by cheating.
+
+**What it needs**
+
+- **Matchmaker:** one extra Durable Object listing open public rooms. It places a player in a waiting room or creates one. Rooms report when they open, fill up, start and close.
+- **Automatic start:** a 20-second countdown from the first player, with AI in the empty seats. Nobody has to press start.
+- **Fixed settings:** the matchmaker picks a built-in circuit, 5 laps and one difficulty. The relay picks the weather and grid. No custom tracks.
+- **Cheating checks:** those in section 8.
+- **Protection from strangers:** preset nicknames instead of free text, no chat, and removal of players idle for 20 s, whose cars go to the AI.
+- **Distance:** a room runs near the player who creates it, so prefer rooms on the same continent.
+
+**When to build it**
+
+The hard part is having enough players at the same moment. A thousand races a month is only about 58 hours of racing, so if they never overlapped a race would be running 8% of the time. Most people would find nobody and race the AI.
+
+Build it only when the PostHog data shows several private rooms active at the same time during normal hours. If it launches and nobody is waiting, say so honestly: "No one else is waiting, starting with AI rivals".
+
+**What competitive play would take instead**
+
+Physics and AI running on the server, game code shared between browser and server, prediction and correction in the browser, plus accounts and a database for rankings. That breaks two of this project's constraints, so treat it as a separate project.
+
+## 10. Roadmap
 
 Each milestone is one or more small pull requests that leave single-player working.
 
@@ -435,12 +497,15 @@ Each milestone is one or more small pull requests that leave single-player worki
    - Qualify simultaneously, with other humans shown as ghosts.
    - The host sends the full `CH` after each session, so standings survive a handover.
    - Add a "ready" counter between rounds.
-6. **Later, if people play:** custom setups, name tags, choosing pit tyres before stopping.
+6. **Optional: public "Quick race"** (section 9). Matchmaker, automatic start, cheating checks, preset nicknames.
+   *Start when* several private rooms are regularly active at once. *Done when* a lone player is racing within 20 seconds and two strangers land in the same race.
+7. **Later, if people play:** custom setups, name tags, choosing pit tyres before stopping.
 
-## 9. Open questions
+## 11. Open questions
 
 - Does the 20:1 discount apply to Cloudflare's free plan? (Milestone 3)
 - Is the rate-limit binding available on the free plan? The docs don't say. If not, limit inside the Worker. (Milestone 3)
+- How strict can the cheating checks be before they punish players with bad connections? (Milestone 6)
 - Is 3 s the right silence threshold before AI takes over? (Milestone 4)
 
 ## Sources
