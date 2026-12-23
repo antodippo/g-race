@@ -30,7 +30,7 @@ A top-down, single-screen Formula racing game that runs in the browser. No insta
 | R | Restart |
 | Esc | Back to the garage |
 
-On a phone, on-screen pedals appear during the race.
+On a phone or tablet, slide your left thumb across the steering pad (further out turns harder) and roll your right thumb between GAS and BRK. Turn the phone sideways for the biggest track. Restart, Garage, Sound and Full screen are in the pause menu.
 
 ## Running locally
 
