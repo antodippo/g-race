@@ -1091,17 +1091,21 @@ function step(dt){
 }
 function ranking(){if(G.quali)return[...G.cars].sort((a,b)=>(a.best==null)-(b.best==null)||a.best-b.best||b.prog-a.prog);return[...G.cars].sort((a,b)=>(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:b.prog-a.prog);}
 
-function meter(id,v,warn){const e=$(id);e.style.width=Math.round(clamp(v,0,1)*100)+'%';e.className=v<warn?'warn':'';}
+// Only touch the page when a value changed: rebuilding the running order forces a layout of the whole race screen.
+const shown={};
+function setHtml(id,v){if(shown[id]!==v){shown[id]=v;$(id).innerHTML=v;}}
+function setText(id,v){v=String(v);if(shown[id]!==v){shown[id]=v;$(id).textContent=v;}}
+function meter(id,v,warn){const p=Math.round(clamp(v,0,1)*100),k=p+(v<warn?'w':'');if(shown[id]===k)return;shown[id]=k;const e=$(id);e.style.width=p+'%';e.className=v<warn?'warn':'';}
 function updateHud(){
   const r=ranking(),m=G.me,ty=TYRES[m.tyreType];
-  $('hPos').textContent=(r.indexOf(m)+1)+'/'+r.length;
-  $('hLap').textContent=Math.min(G.laps,m.laps+1)+'/'+G.laps;
-  $('hTime').textContent=fmt(G.state==='count'?0:(m.fin||G.t));
-  $('hLast').textContent=fmt(m.last);$('hBest').textContent=fmt(m.best);
-  $('hWx').textContent=(G.wet>.6?'Wet':G.wet>.15?'Damp':'Dry')+(G.rain?' · rain':'')+(G.wind?' · wind':'');
-  $('lTyre').innerHTML='<i class="tdot" style="background:'+ty.color+'"></i>'+ty.name;
+  setText('hPos',(r.indexOf(m)+1)+'/'+r.length);
+  setText('hLap',Math.min(G.laps,m.laps+1)+'/'+G.laps);
+  setText('hTime',fmt(G.state==='count'?0:(m.fin||G.t)));
+  setText('hLast',fmt(m.last));setText('hBest',fmt(m.best));
+  setText('hWx',(G.wet>.6?'Wet':G.wet>.15?'Damp':'Dry')+(G.rain?' · rain':'')+(G.wind?' · wind':''));
+  setHtml('lTyre','<i class="tdot" style="background:'+ty.color+'"></i>'+ty.name);
   meter('mFuel',m.fuel,.2);meter('mTyre',m.tyre,.25);meter('mBody',1-m.dmg,.45);
-  $('tower').innerHTML=r.map((c,i)=>`<li class="${c.me?'me':''}"><b>${i+1}</b><i style="background:${c.spec.color}${c.alt?';box-shadow:inset 0 0 0 3px #f4f4ee':''}"></i><span>${c.name}${c.mate?'<small>team-mate</small>':''}</span><span><em class="tb" style="color:${TYRES[c.tyreType].color}">${TYRES[c.tyreType].short}</em>${G.quali?fmt(c.best):c.fin?fmt(c.fin):c.svc>0?'PIT':'L'+Math.min(G.laps,c.laps+1)}</span></li>`).join('');
+  setHtml('tower',r.map((c,i)=>`<li class="${c.me?'me':''}"><b>${i+1}</b><i style="background:${c.spec.color}${c.alt?';box-shadow:inset 0 0 0 3px #f4f4ee':''}"></i><span>${c.name}${c.mate?'<small>team-mate</small>':''}</span><span><em class="tb" style="color:${TYRES[c.tyreType].color}">${TYRES[c.tyreType].short}</em>${G.quali?fmt(c.best):c.fin?fmt(c.fin):c.svc>0?'PIT':'L'+Math.min(G.laps,c.laps+1)}</span></li>`).join(''));
 }
 function finish(){
   cancelAnimationFrame(raf);closePitMenu();const r=ranking(),m=G.me,pos=r.indexOf(m)+1,T=G.T;
@@ -1221,7 +1225,7 @@ function frame(now){
   while(acc>=1/120&&!$('race').hidden&&!G.pitPick&&!G.paused){step(1/120);acc-=1/120;}
   if($('race').hidden)return;
   blend=clamp(acc*120,0,1);
-  draw();audioFrame();hudT+=1;if(hudT%6===0)updateHud();
+  draw();audioFrame();if(now-hudT>95){hudT=now;updateHud();}
 }
 
 /* ---------- pit modal ---------- */
