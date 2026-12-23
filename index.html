@@ -192,8 +192,81 @@ button:disabled{opacity:.4;cursor:not-allowed}
 body.racing{padding-block:8px}
 body.racing .mast,body.racing .about{display:none}
 body.racing .wrap{max-width:none}
-@media (pointer:coarse){#race .stagecol{max-width:calc((100vh - 235px)*1.6)}}
 body.racing:fullscreen,:fullscreen body.racing{padding-block:6px}
+/* touch race screen: a fixed full-screen page. Every row has a set size, so the track never moves while the HUD and running order change. */
+@media (pointer:coarse){
+  #race{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--h:100vh;
+    position:fixed;inset:0;z-index:5;display:block;background:var(--asphalt);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  @supports (height:100dvh){#race{--h:100dvh}}
+  #race .stagecol{box-sizing:border-box;width:100%;height:100%;max-width:none;display:grid;gap:8px 10px;justify-items:center;
+    padding:max(8px,var(--st)) max(10px,var(--sr)) max(12px,var(--sb)) max(10px,var(--sl));
+    grid-template:"hud hud" auto "stage stage" auto "tower tower" minmax(0,1fr) "steer pedals" auto / 1fr 1fr}
+  #race .stagewrap{grid-area:stage;width:min(100%,(var(--h) - var(--st) - var(--sb) - 210px)*1.6)}
+  #race .hud{grid-area:hud;width:100%;display:grid;grid-template-columns:1fr 1fr 1.2fr 1.25fr;gap:4px 8px;align-items:start}
+  #race .hud>div{white-space:nowrap;min-width:0}
+  #race .hud .label{font-size:10px;letter-spacing:.08em;line-height:13px}
+  #race .hud b,#race .hud b.sm{font-size:21px;line-height:23px}
+  #race .hud b.sm{font-size:17px}
+  #race .hud .h-pos{grid-area:1/1}#race .hud .h-lap{grid-area:1/2}#race .hud .h-time{grid-area:1/3}#race .hud .sp{grid-area:1/4}
+  #race .hud .h-last{grid-area:2/1}#race .hud .h-best{grid-area:2/2}#race .hud .h-wx{grid-area:2/3}#race .hud .meters{grid-area:2/4}
+  #race .hud .meters{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6px;align-items:center}
+  #race .meters .bar{height:6px}
+  #race .hud .sp{display:block;margin:0;height:36px}
+  #race .hud .sp>*{display:none}
+  #race .hud #pauseBtn{display:block;box-sizing:border-box;width:100%;min-height:44px;padding:4px 6px;font-size:16px}
+  #race .hud .meters{margin-top:8px}
+  #race .tower{grid-area:tower;box-sizing:border-box;width:100%;align-self:start;max-height:100%;overflow:hidden;display:block;padding:6px 8px}
+  #race .tower>.label{display:block;font-size:11px;margin-bottom:2px}
+  #race .tower ol{display:grid;grid-auto-flow:column;grid-template:repeat(5,auto)/1fr 1fr;gap:1px 6px}
+  #race .tower li{grid-template-columns:18px 12px 1fr auto;padding:1px 6px;white-space:nowrap}
+  #race .tower small{display:none}
+  #race .pad{display:contents}
+  #race .pad>div{position:relative;z-index:3}
+  #race #steer{grid-area:steer;justify-self:start}#race #pedals{grid-area:pedals;justify-self:end}
+  #race .pad button{width:76px;height:88px}
+  /* paused: the buttons hidden during the race come back as a menu */
+  #race.paused .hud .sp{height:auto;position:fixed;z-index:6;top:50%;left:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(320px,calc(100vw - 32px));max-height:calc(var(--h) - 16px);overflow-y:auto;
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;background:var(--panel);border:2px solid var(--line);border-radius:8px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+  #race.paused .hud .sp::before{content:'Paused';order:-2;grid-column:1/-1;font:italic 800 28px/1 var(--display);text-transform:uppercase}
+  #race.paused .hud .sp>*{display:block;box-sizing:border-box;min-height:46px;font-size:17px;grid-column:1/-1}
+  #race.paused .hud #pauseBtn{background:var(--kerb);border-color:var(--kerb);font-size:22px;font-weight:800;order:-1}
+  #race.paused .hud #restartBtn,#race.paused .hud #quitBtn{grid-column:auto;order:0}
+  #race.paused .hud .vol{display:flex;order:1}#race.paused .hud .vol input[type=range]{flex:1;width:auto;min-width:0}
+  #race.paused .hud #fsBtn{order:2}
+}
+@media (pointer:coarse) and (max-height:600px){
+  #race .tower>.label{display:none}
+  #race .tower ol{grid-template:repeat(4,auto)/1fr 1fr 1fr}
+  #race .tower li{grid-template-columns:14px 10px 1fr auto;gap:4px;padding:1px 3px;font-size:12px}
+}
+/* tablets: one HUD row, and the running order sits between the thumbs */
+@media (pointer:coarse) and (min-width:700px){
+  #race .stagecol{grid-template:"hud hud hud" auto "stage stage stage" minmax(0,1fr) "steer tower pedals" auto / auto minmax(0,1fr) auto;align-items:center}
+  #race .stagewrap{width:min(100%,(var(--h) - var(--st) - var(--sb) - 196px)*1.6)}
+  #race .hud{grid-template-columns:repeat(5,1fr) 1.15fr 1.5fr 1fr}
+  #race .hud .h-last{grid-area:1/4}#race .hud .h-best{grid-area:1/5}#race .hud .h-wx{grid-area:1/6}#race .hud .meters{grid-area:1/7;margin-top:0}#race .hud .sp{grid-area:1/8}
+  #race .tower{align-self:center}
+  #race .tower ol{grid-template:repeat(3,auto)/repeat(4,1fr)}
+}
+@media (pointer:coarse) and (min-width:700px) and (max-width:1000px) and (max-aspect-ratio:1/1){#race .tower ol{grid-template:repeat(5,auto)/1fr 1fr}}
+/* phone on its side: the track takes the full height, HUD and thumbs use the space beside it */
+@media (pointer:coarse) and (min-aspect-ratio:8/5){
+  #race .stagecol{--side:84px;gap:0;grid-template:minmax(0,1fr) / minmax(var(--side),1fr) auto minmax(var(--side),1fr);
+    padding:0 max(6px,var(--sr)) 0 max(6px,var(--sl));align-items:center}
+  #race .stagewrap{grid-area:1/2;width:min(100vw - 2*var(--side) - max(6px,var(--sl)) - max(6px,var(--sr)),var(--h)*1.6)}
+  #race .tower{display:none}
+  #race .hud{grid-area:1/1/2/4;align-self:stretch;z-index:2;pointer-events:none;box-sizing:border-box;padding:10px 2px;grid-template:auto auto auto 1fr / calc(var(--side) - 6px) 1fr calc(var(--side) - 6px);gap:5px 0}
+  #race .hud .h-pos{grid-area:1/1}#race .hud .h-lap{grid-area:2/1}#race .hud .h-time{grid-area:3/1}#race .hud .h-last{grid-area:4/1}
+  #race .hud .h-best{display:none}
+  #race .hud .sp{grid-area:1/3;pointer-events:auto;height:44px}
+  #race .hud .meters{grid-area:2/3/4/4;grid-template-columns:1fr;gap:1px;align-self:start;margin-top:4px}
+  #race .hud .h-wx{grid-area:4/3}#race .hud .h-wx b{font-size:14px;line-height:18px;white-space:normal}
+  #race .pad>div{align-self:end;margin-bottom:max(12px,var(--sb))}
+  #race #steer{grid-area:1/1;margin-left:2px}#race #pedals{grid-area:1/3;margin-right:2px;flex-direction:column-reverse;gap:8px}
+  #race .pad button{background:rgba(35,44,56,.72);width:64px;height:110px}
+  #race #pedals button{width:92px;height:62px}
+  #race .pad button.on{background:var(--chalk)}
+}
 .cal{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .cal li{border:2px solid var(--line);border-radius:6px;padding:6px 9px;display:flex;flex-direction:column;gap:1px;font-size:13px;min-width:0}
 .cal li b{font-family:var(--display);font-size:17px;font-weight:700;text-transform:uppercase}
@@ -255,11 +328,22 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
 .pitkeep .pitname.warn{color:var(--kerb)}
 .pitright{margin-left:auto;display:flex;align-items:center;gap:6px}
 .pitfoot{margin:0;color:var(--dim);font-size:12px;text-align:center}
-@media (pointer:coarse){.pitfoot{display:none}}
 @media (max-width:640px){
   .pitmodal{position:fixed;inset:0;border-radius:0;z-index:20;align-items:flex-start;padding:14px}
   .pitgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pitfoot{display:none}
+}
+.rotate{display:none;margin:0;text-align:center;font-size:13px;color:var(--flag)}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:600px){.rotate{display:block}}
+/* touch tyre picker: no keyboard hints, covers the whole phone, and is small enough not to scroll */
+@media (pointer:coarse){.pitfoot,.pitk{display:none}.pitmodal{touch-action:pan-y}}
+@media (pointer:coarse) and (max-width:950px){.pitmodal{position:fixed;inset:0;border-radius:0;z-index:20;align-items:flex-start;
+  padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}}
+@media (pointer:coarse) and (max-height:600px){
+  .pitcard{padding:10px 12px;gap:8px}.pithead{padding-bottom:6px}.pithead h2{font-size:20px}.pitctx{font-size:12px}
+  .pitgrid{gap:8px}.pitopt{padding:12px 8px 8px;gap:3px}.pitwheel{width:26px;height:26px;border-width:4px}.pitname{font-size:19px}
+  .pitopt .pitrec,.pitopt.cur::after{top:4px}
+  .pitkeep{padding:7px 10px;gap:2px 12px}.pitkeep .pitname{font-size:17px}
 }
 </style>
 </head>
@@ -304,12 +388,12 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
   <section id="race" class="race" hidden>
     <div class="stagecol">
       <div class="hud">
-        <div><span class="label">Position</span><b id="hPos">6/6</b></div>
-        <div><span class="label">Lap</span><b id="hLap">1/5</b></div>
-        <div><span class="label">Time</span><b id="hTime">0:00.00</b></div>
-        <div><span class="label">Last</span><b id="hLast">–</b></div>
-        <div><span class="label">Best</span><b id="hBest">–</b></div>
-        <div><span class="label">Track</span><b id="hWx" class="sm">Dry</b></div>
+        <div class="h-pos"><span class="label">Position</span><b id="hPos">6/6</b></div>
+        <div class="h-lap"><span class="label">Lap</span><b id="hLap">1/5</b></div>
+        <div class="h-time"><span class="label">Time</span><b id="hTime">0:00.00</b></div>
+        <div class="h-last"><span class="label">Last</span><b id="hLast">–</b></div>
+        <div class="h-best"><span class="label">Best</span><b id="hBest">–</b></div>
+        <div class="h-wx"><span class="label">Track</span><b id="hWx" class="sm">Dry</b></div>
         <div class="meters"><span class="label">Fuel</span><span class="bar"><i id="mFuel"></i></span><span class="label" id="lTyre">Tyres</span><span class="bar"><i id="mTyre"></i></span><span class="label">Body</span><span class="bar"><i id="mBody"></i></span></div>
         <div class="sp"><button class="ghost" id="fsBtn">Full screen</button><button class="ghost" id="pauseBtn">Pause</button><div class="vol"><button type="button" id="sndBtn">Sound 80%</button><input id="volRange" type="range" min="0" max="100" step="1" value="80" aria-label="Sound volume"></div><button class="ghost" id="restartBtn">Restart</button><button class="ghost" id="quitBtn">Garage</button></div>
       </div>
@@ -324,13 +408,14 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
               <span class="pithint" id="pitKeepHint"></span>
               <span class="pitright"><span class="pitrec" id="pitKeepRec" hidden>REC</span><span class="pitk"><kbd>5</kbd></span></span>
             </button>
+            <p class="rotate" id="rotateHint">Turn your phone sideways for a bigger track</p>
             <p class="pitfoot" id="pitFoot"><kbd>1</kbd>–<kbd>5</kbd> or click to pick · <kbd>←</kbd><kbd>→</kbd> + <kbd>Enter</kbd></p>
           </div>
         </div>
       </div>
       <div class="pad" id="pad">
-        <div><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div>
-        <div><button data-k="down" aria-label="Brake">BRK</button><button data-k="up" aria-label="Throttle">GAS</button></div>
+        <div id="steer"><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div>
+        <div id="pedals"><button data-k="down" aria-label="Brake">BRK</button><button data-k="up" aria-label="Throttle">GAS</button></div>
       </div>
     </div>
     <aside class="tower"><span class="label" id="towerTitle">Running order</span><ol id="tower"></ol></aside>
@@ -766,7 +851,7 @@ function audioFrame(){
 }
 
 /* ---------- game ---------- */
-const cv=$('cv'),ctx=cv.getContext('2d');
+const cv=$('cv'),ctx=cv.getContext('2d'),TOUCH=matchMedia('(pointer:coarse)');
 const keys={up:0,down:0,left:0,right:0};
 let G=null,CH=null,raf=0,last=0,acc=0,hudT=0,autopilot=false;
 const pristine={};
@@ -801,6 +886,7 @@ function startRace(opt){
   for(const c of cars)c.tyreType=startTy;
   if(!test&&!quali)SESS.races++;
   track('race_start',{mode:raceMode(G),track:trackId(T),car:CARS[sel.car].id,diff:G.D.id,laps:G.laps,weather:pat,round:CH?CH.round+1:0});
+  $('race').classList.remove('paused');
   G.note='FORECAST: '+(pat==='dry'?'DRY ALL RACE':pat==='wet'?'WET ALL RACE':'CHANGEABLE, '+(rain?'WET START':'DRY START'));G.noteT=4;
   $('pauseBtn').textContent='Pause';$('quitBtn').textContent=test?'Editor':'Garage';
   $('towerTitle').textContent=(quali?'Qualifying · ':'')+(CH?'Round '+(CH.round+1)+' of '+CH.tracks.length+' · ':'')+T.name;
@@ -1085,7 +1171,7 @@ function draw(){
     if(!msg&&G.noteT>0)msg=G.note;
     if(msg){ctx.font='700 20px "Saira Condensed",sans-serif';const w=ctx.measureText(msg).width+28;ctx.fillStyle='rgba(16,18,22,.84)';ctx.beginPath();ctx.roundRect(VW/2-w/2,VH-48,w,32,6);ctx.fill();ctx.fillStyle='#f4c63d';ctx.fillText(msg,VW/2,VH-31);}
   }
-  if(G.paused&&!G.pitPick){ctx.fillStyle='rgba(16,18,22,.6)';ctx.fillRect(0,0,VW,VH);ctx.font='italic 800 64px "Saira Condensed",sans-serif';ctx.fillStyle='#eef0e6';ctx.fillText('PAUSED',VW/2,VH/2-10);ctx.font='600 18px "Saira",sans-serif';ctx.fillStyle='#f4c63d';ctx.fillText('Space to resume',VW/2,VH/2+34);}
+  if(G.paused&&!G.pitPick){ctx.fillStyle='rgba(16,18,22,.6)';ctx.fillRect(0,0,VW,VH);if(!TOUCH.matches){ctx.font='italic 800 64px "Saira Condensed",sans-serif';ctx.fillStyle='#eef0e6';ctx.fillText('PAUSED',VW/2,VH/2-10);ctx.font='600 18px "Saira",sans-serif';ctx.fillStyle='#f4c63d';ctx.fillText('Space to resume',VW/2,VH/2+34);}}
   if(G.state==='done'){ctx.font='italic 800 64px "Saira Condensed",sans-serif';ctx.lineWidth=8;ctx.strokeStyle='rgba(16,18,22,.85)';ctx.strokeText('FINISH',VW/2,VH/2);ctx.fillStyle='#eef0e6';ctx.fillText('FINISH',VW/2,VH/2);}
 }
 function frame(now){
@@ -1148,7 +1234,7 @@ function openTyreMenu(mode){
     gv.textContent=Math.round(gr*100)+'%';gv.className='psval'+(gWarn?' warn':'');
     wv.textContent=Math.round(wr*100)+'%';wv.className='psval'+(wWarn?' warn':'');
   }
-  $('pitKeep').hidden=isStart;
+  $('pitKeep').hidden=isStart;$('rotateHint').hidden=!isStart;
   if(!isStart){
     const keepRec=rec==='keep';
     $('pitKeep').classList.toggle('rec',keepRec);
@@ -1163,7 +1249,7 @@ function openTyreMenu(mode){
   $('pitModal').hidden=false;
   const choices=activeChoices(),btns=pitButtons();
   pitFocusIdx=Math.max(0,choices.indexOf(rec));
-  if(btns[pitFocusIdx])btns[pitFocusIdx].focus();
+  if(btns[pitFocusIdx])btns[pitFocusIdx].focus({preventScroll:true});
 }
 const openPitMenu=()=>openTyreMenu('pit');
 function choosePitTyre(choice){
@@ -1184,7 +1270,7 @@ function choosePitTyre(choice){
 
 /* ---------- input ---------- */
 const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
-function setPause(v){if(!G||$('race').hidden||G.state==='done'||G.pitPick)return;G.paused=v;$('pauseBtn').textContent=v?'Resume':'Pause';}
+function setPause(v){if(!G||$('race').hidden||G.state==='done'||G.pitPick)return;G.paused=v;$('race').classList.toggle('paused',v);$('pauseBtn').textContent=v?'Resume':'Pause';}
 addEventListener('keydown',e=>{
   if($('race').hidden)return;
   if(G&&G.pitPick){
