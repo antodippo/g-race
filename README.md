@@ -30,7 +30,7 @@ A top-down, single-screen Formula racing game that runs in the browser. No insta
 | R | Restart |
 | Esc | Back to the garage |
 
-On a phone, on-screen pedals appear during the race.
+On a phone, slideable on-screen controls appear during the race (with a dedicated landscape layout that flanks the track with thumb zones). Switch **Steer** in the garage or pause menu between **Buttons** (tap or slide across left/right with speed-sensitive ramp), **Slide** (analog thumb bar), and **Tilt** (wheel-style tilt steering with split left-brake / right-gas pedals, sensitivity presets, Level zero calibration, and optional **Auto-gas**).
 
 ## Running locally
 
