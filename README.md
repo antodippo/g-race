@@ -30,7 +30,7 @@ A top-down, single-screen Formula racing game that runs in the browser. No insta
 | R | Restart |
 | Esc | Back to the garage |
 
-On a phone or tablet, slide your left thumb across the steering pad (further out turns harder) and roll your right thumb between GAS and BRK. Set Throttle to Auto in the garage if you would rather only steer and brake. Turn the phone sideways for the biggest track. Restart, Garage, Sound and Full screen are in the pause menu.
+On a phone or tablet, slide your left thumb across the steering pad (further out turns harder) and roll your right thumb between GAS and BRK. Prefer to tilt? Set Steering to Tilt in the garage and turn the phone like a wheel. Set Throttle to Auto if you would rather only steer and brake. Turn the phone sideways for the biggest track. Restart, Garage, Sound and Full screen are in the pause menu.
 
 ## Running locally
 
