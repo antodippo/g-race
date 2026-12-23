@@ -197,10 +197,11 @@ body.racing{padding-block:8px}
 body.racing .mast,body.racing .about{display:none}
 body.racing .wrap{max-width:none}
 body.racing:fullscreen,:fullscreen body.racing{padding-block:6px}
+@media (pointer:coarse){html.racing,html.racing body{overflow:hidden;overscroll-behavior:none}}
 /* touch race screen: a fixed full-screen page. Every row has a set size, so the track never moves while the HUD and running order change. */
 @media (pointer:coarse){
   #race{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--h:100vh;
-    position:fixed;inset:0;z-index:5;display:block;background:var(--asphalt);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+    position:fixed;inset:0;z-index:5;display:block;background:var(--asphalt);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   @supports (height:100dvh){#race{--h:100dvh}}
   #race .stagecol{box-sizing:border-box;width:100%;height:100%;max-width:none;display:grid;gap:8px 10px;justify-items:center;
     padding:max(8px,var(--st)) max(10px,var(--sr)) max(12px,var(--sb)) max(10px,var(--sl));
@@ -863,7 +864,7 @@ const keys={up:0,down:0,left:0,right:0};
 let G=null,CH=null,raf=0,last=0,acc=0,hudT=0,autopilot=false;
 const pristine={};
 
-function show(v){for(const id of['garage','race','results','editor'])$(id).hidden=id!==v;$('about').hidden=v!=='garage';document.body.classList.toggle('racing',v==='race');scrollTo(0,0);}
+function show(v){for(const id of['garage','race','results','editor'])$(id).hidden=id!==v;$('about').hidden=v!=='garage';for(const e of[document.documentElement,document.body])e.classList.toggle('racing',v==='race');scrollTo(0,0);}
 function startRace(opt){
   flushCarEdit();
   closePitMenu();
@@ -1310,7 +1311,16 @@ addEventListener('keydown',e=>{
   else if(e.code==='Escape'){toGarage();}
 });
 addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0;});
-addEventListener('blur',()=>{clearInputs();if(G&&G.state==='race')setPause(true);});
+const autoPause=()=>{clearInputs();setPause(true);};
+addEventListener('blur',autoPause);
+// blur is not guaranteed when a phone switches apps, and frames stop before the engine sound can fade
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){autoPause();if(A.ctx)A.ctx.suspend().catch(()=>{});}
+  else if(A.ctx)A.ctx.resume().catch(()=>{});
+});
+// after a call or app switch iOS may only restart audio from a tap
+addEventListener('pointerdown',()=>{if(A.ctx&&A.ctx.state!=='running')A.ctx.resume().catch(()=>{});},true);
+cv.addEventListener('click',()=>{if(G&&G.paused)setPause(false);});
 $('pauseBtn').onclick=()=>{setPause(!G.paused);$('pauseBtn').blur()};
 /* touch: slide across the steering pad for part or full lock, and roll a thumb between the pedals */
 const touch={s:0,t:0};
