@@ -142,6 +142,7 @@ kbd{font-family:var(--body);font-size:12px;border:1px solid var(--line);border-b
 .vol button:focus-visible{outline:2px solid var(--flag);outline-offset:-2px}
 .vol input[type=range]{width:84px;margin:0 10px;cursor:pointer}
 .vol input[type=range].muted{opacity:.45}
+@media not (pointer:coarse){#gasGroup{display:none}}
 #cv{display:block;width:100%;aspect-ratio:960/600;max-width:100%;border-radius:6px;background:#000;touch-action:none}
 .tower{background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .tower ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
@@ -383,6 +384,7 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
       <div class="group" id="qualGroup" hidden><span class="label">Qualifying</span><div class="seg" id="qualSeg" role="group" aria-label="Qualifying"></div></div>
       <div class="group"><span class="label">Laps</span><div class="seg" id="lapSeg" role="group" aria-label="Race laps"></div></div>
       <div class="group"><span class="label">Rivals</span><div class="seg" id="diffSeg" role="group" aria-label="Rival difficulty"></div></div>
+      <div class="group" id="gasGroup"><span class="label">Throttle</span><div class="seg" id="gasSeg" role="group" aria-label="Throttle on touch screens"></div></div>
       <div class="group"><label class="label" for="gVol">Sound</label><div class="vol"><button type="button" id="gSndBtn">Sound 80%</button><input id="gVol" type="range" min="0" max="100" step="1" value="80" aria-label="Sound volume"></div></div>
       <button class="cta" id="startBtn">Start race</button>
     </div>
@@ -733,7 +735,7 @@ if(!store.get('season8',false)){for(const id of['bahrain','sepang','hungary'])if
 season=season.filter(id=>BUILT.some(t=>t.id===id));if(!season.length)season=TRACKS.map(t=>t.id);
 const newCH=()=>({round:0,pts:{},results:[],quali:!!sel.quali,phase:sel.quali?'quali':'race',grid:null,tracks:BUILT.map((t,i)=>i).filter(i=>season.includes(BUILT[i].id))});
 
-const sel={track:store.get('track',0),car:store.get('car',1),laps:store.get('laps2',10),quali:store.get('quali',1)?1:0,diff:store.get('diff3',store.get('diff2',1)+1),mode:store.get('mode',0)};
+const sel={track:store.get('track',0),car:store.get('car',1),laps:store.get('laps2',10),quali:store.get('quali',1)?1:0,diff:store.get('diff3',store.get('diff2',1)+1),mode:store.get('mode',0),gas:store.get('autogas',0)===1?1:0};
 if(!BUILT[sel.track])sel.track=0;if(!CARS[sel.car])sel.car=1;if(!LAPS.includes(sel.laps))sel.laps=10;if(!DIFFS[sel.diff])sel.diff=2;if(sel.mode!==1)sel.mode=0;
 
 /* ---------- garage UI ---------- */
@@ -794,6 +796,7 @@ function buildGarage(){
   const ms=$('modeSeg');
   ['Single race','Championship'].forEach((n,i)=>{const b=document.createElement('button');b.id='mode-'+i;b.textContent=n;b.onclick=()=>{sel.mode=i;store.set('mode',i);press(ms,i);updateTracks()};ms.appendChild(b)});
   const qs=$('qualSeg');['Off','On'].forEach((n,i)=>{const b=document.createElement('button');b.id='qual-'+i;b.textContent=n;b.onclick=()=>{sel.quali=i;store.set('quali',i);press(qs,i)};qs.appendChild(b)});press(qs,sel.quali);
+  const gs=$('gasSeg');['Manual','Auto'].forEach((n,i)=>{const b=document.createElement('button');b.id='gas-'+i;b.textContent=n;b.onclick=()=>{sel.gas=i;store.set('autogas',i);press(gs,i)};gs.appendChild(b)});press(gs,sel.gas);
   press(ms,sel.mode);press(ls,LAPS.indexOf(sel.laps));press(dsg,sel.diff);
   $('editCarBtn').onclick=()=>{const p=$('carEd');p.hidden=!p.hidden;if(!p.hidden){ceOpen();track('car_editor_open',{car:CARS[sel.car].id});}else flushCarEdit();};
   for(const id of['ceName','ceBody','ceWing','ceTrim','ceHelm','ceTop','cePow','ceLat'])$(id).addEventListener('input',ceChange);
@@ -845,7 +848,7 @@ function audioFrame(){
   if(!A.ctx)return;const t=A.ctx.currentTime;
   if(!G||$('race').hidden||G.paused||G.pitPick){A.eg.gain.setTargetAtTime(0,t,.05);A.sg.gain.setTargetAtTime(0,t,.05);A.rg.gain.setTargetAtTime(0,t,.05);return;}
   A.rg.gain.setTargetAtTime(.06*G.rv,t,.2);
-  const m=G.me,v=Math.hypot(m.vx,m.vy),gear=Math.min(4,Math.floor(v/66)),rpm=(v-gear*66)/66,th=m.fin?0:keys.up;
+  const m=G.me,v=Math.hypot(m.vx,m.vy),gear=Math.min(4,Math.floor(v/66)),rpm=(v-gear*66)/66,th=m.fin?0:G.state==='count'?keys.up:throttle(m);
   const f=60+rpm*72+gear*15+(G.state==='count'?th*45:0);
   A.o1.frequency.setTargetAtTime(f,t,.04);A.o2.frequency.setTargetAtTime(f/2,t,.04);
   A.lp.frequency.setTargetAtTime(360+v*4+th*520,t,.05);A.eg.gain.setTargetAtTime(.06+.06*th,t,.05);
@@ -989,6 +992,11 @@ function ai(c,dt){
   if(Math.hypot(c.vx,c.vy)<14&&!hold&&!c.svc)c.stuck+=dt;else c.stuck=0;
   if(c.stuck>1.6){c.stuck=0;c.pitting=false;c.x=T.X[c.idx];c.y=T.Y[c.idx];c.a=Math.atan2(T.TY[c.idx],T.TX[c.idx]);c.vx=c.vy=0;}
 }
+// Human throttle. Auto (touch option) stays on unless you brake; in the pit lane it lets the car stop, then drives off once the service is done.
+function throttle(c){
+  if(keys.up)return 1;if(!sel.gas||!TOUCH.matches||keys.down)return 0;
+  return c.pl||c.lock?(c.tyreDone&&c.fuel>.995&&c.dmg<.01?1:0):1;
+}
 function step(dt){
   const T=G.T;
   // touch steering takes 0.12 s to reach full lock, so a short tap is a small correction; easing off is immediate
@@ -1006,10 +1014,10 @@ function step(dt){
       if(ds<95&&ds>1&&(dx*fx+dy*fy)/ds>.95&&o.vx*fx+o.vy*fy>90)d=Math.max(d,Math.min(1,(95-ds)/60));}
     c.draft+=(d-c.draft)*Math.min(1,dt*4);}
   for(const c of G.cars){
-    const human=c.me&&!autopilot;
+    const human=c.me&&!autopilot,thr=human?throttle(c):0;
     // a stationary pit stop is only ended by pressing the throttle (human) or by the crew finishing (rivals)
-    if(c.lock&&(human?keys.up:!c.hold))c.lock=false;
-    if(human&&!c.fin){const auto=c.pl&&!keys.up&&!c.lock;drive(c,keys.up,auto?1:keys.down,c.lock?0:clamp(keys.right-keys.left+touch.s,-1,1),dt);}
+    if(c.lock&&(human?thr:!c.hold))c.lock=false;
+    if(human&&!c.fin){const auto=c.pl&&!thr&&!c.lock;drive(c,thr,auto?1:keys.down,c.lock?0:clamp(keys.right-keys.left+touch.s,-1,1),dt);}
     else if(c.me&&c.fin&&!autopilot)drive(c,0,.5,0,dt);
     else ai(c,dt);
     if(c.lock){c.x=c.lx;c.y=c.ly;c.a=c.la;c.vx=c.vy=0;}
@@ -1019,7 +1027,7 @@ function step(dt){
       if(p0<at&&c.prog>=at&&c.prog-p0<30&&c.dist<T.width/2+60)c.cp++;
       c.cut=c.cp<T.CP.length&&c.prog>c.laps*T.N+T.CP[c.cp]+12;}else c.cut=false;
     if(c.pit&&!c.fin&&(c.lock||Math.hypot(c.vx,c.vy)<14)){
-      const justLocked=!c.lock&&(human?!keys.up:c.hold);
+      const justLocked=!c.lock&&(human?!thr:c.hold);
       if(justLocked){
         c.lock=true;c.lx=c.x;c.ly=c.y;c.la=c.a;c.vx=c.vy=0;
         if(human&&!c.pitAsked){c.pitAsked=true;openPitMenu();}
@@ -1171,7 +1179,7 @@ function draw(){
     if(m.svc>0&&m.tyreDone&&m.fuel>.995&&m.dmg<.01)msg='SERVICE DONE — ACCELERATE TO LEAVE';
     else if(m.svc>0){const tMsg=m.pitTyre==='keep'?'KEEPING '+TYRES[m.tyreType].name.toUpperCase()+'S':m.tyreDone?TYRES[m.tyreType].name.toUpperCase()+'S ON':'FITTING '+TYRES[m.pitTyre||m.tyreType].name.toUpperCase()+'S…';
       msg='PIT STOP  ·  FUEL '+Math.round(m.fuel*100)+'%  ·  '+tMsg+(m.dmg>.02?'  ·  REPAIRING':'');}
-    else if(m.pl)msg='PIT LANE — LIFT OFF TO STOP, HOLD THROTTLE TO DRIVE THROUGH';
+    else if(m.pl)msg=sel.gas&&TOUCH.matches?'PIT LANE — STOPPING, HOLD GAS TO DRIVE THROUGH':'PIT LANE — LIFT OFF TO STOP, HOLD THROTTLE TO DRIVE THROUGH';
     else if(m.cut)msg='TRACK CUT — GO BACK OR THIS LAP WON\'T COUNT';
     else if(m.fuel<=0)msg='OUT OF FUEL — LIMP TO THE PITS';
     else if((m.fuel<.2||m.tyre<.22||m.dmg>.6)&&Math.floor(G.t*2)%2===0)msg=m.fuel<.2?'LOW FUEL — PIT':m.tyre<.22?'TYRES WORN — PIT':'HEAVY DAMAGE — PIT';
