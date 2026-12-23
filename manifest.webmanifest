@@ -5,6 +5,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "landscape",
   "background_color": "#1a2029",
   "theme_color": "#1a2029",
   "categories": ["games", "racing", "sports"],
