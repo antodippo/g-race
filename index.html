@@ -1508,6 +1508,8 @@ function fsFail(){$('fsBtn').textContent='Not available here';setTimeout(fsLabel
 function fsLabel(){$('fsBtn').textContent=fsEl()?'Exit full screen':'Full screen';}
 document.addEventListener('fullscreenchange',()=>{fsLabel();setTimeout(resize,50);});
 document.addEventListener('webkitfullscreenchange',()=>{fsLabel();setTimeout(resize,50);});
+// iPhones have no full-screen API for pages, so do not offer it there
+$('fsBtn').hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 $('fsBtn').onclick=()=>{toggleFS();$('fsBtn').blur();};
 function applyHash(){
   const h=location.hash.slice(1);if(!h)return;
