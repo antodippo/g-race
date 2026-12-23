@@ -175,6 +175,17 @@ kbd{font-family:var(--body);font-size:12px;border:1px solid var(--line);border-b
 .tiltbar .tiltdz{position:absolute;top:0;bottom:0;left:43%;right:43%;background:rgba(255,255,255,.08)}
 .tiltbar .tiltmid{position:absolute;top:1px;bottom:1px;left:50%;width:2px;margin-left:-1px;background:var(--dim);opacity:.7}
 .tiltbar i{position:absolute;top:1px;bottom:1px;left:50%;width:14px;margin-left:-7px;border-radius:999px;background:var(--flag);transform:translateX(0);box-shadow:0 0 6px rgba(244,198,61,.5)}
+.arrowpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:6px;width:min(296px,100%);min-height:142px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.arrowpad.pos-left{margin-right:auto}
+.arrowpad.pos-center{margin-inline:auto}
+.arrowpad.pos-right{margin-left:auto}
+.akey{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:10px;border:2px solid var(--line);border-bottom-width:4px;background:var(--panel);font-family:var(--display);font-weight:800;font-size:24px;line-height:1;color:var(--chalk);pointer-events:none;transition:background .05s,color .05s,transform .05s}
+.akey small{font-size:10px;letter-spacing:.1em;opacity:.72;font-weight:700;text-transform:uppercase}
+.akey.diag{background:rgba(35,44,56,.38);border:1.5px dashed rgba(154,167,180,.35);color:var(--dim);font-size:18px}
+.akey.on{background:var(--chalk);color:var(--asphalt);transform:translateY(1px)}
+.akey.up.on{background:var(--go);color:#111b13;border-color:#3ea350}
+.akey.down.on{background:var(--kerb);color:#fff;border-color:#b8331e}
+.akey.diag.on{background:rgba(244,198,61,.22);border:2px solid var(--flag);color:var(--flag)}
 @media (max-width:820px){.race{grid-template-columns:minmax(0,1fr)}}
 
 
@@ -351,6 +362,7 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
   .car h3{font-size:17px}
   .opts{gap:12px 14px}
   .seg button{padding:7px 10px;font-size:15.5px}
+  #gCtrlSeg button,#pmCtrlSeg button{padding:6px 10px;font-size:15px}
   .mob-start-bar.show{display:flex}
   #garage{padding-bottom:68px}
 }
@@ -361,12 +373,15 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
   #stageWrap{width:100%;flex:none;margin-block:auto}
   .pad{padding-top:4px;padding-bottom:max(4px,env(safe-area-inset-bottom,0px))}
   .padzone{min-height:clamp(76px,13dvh,108px);max-width:none}
+  .arrowpad{min-height:clamp(136px,18.5dvh,164px)}
 }
 @media (pointer:coarse) and (orientation:landscape) and (max-height:540px){
   body.racing{height:100dvh;overflow:hidden}
   #race{height:100%;display:block}
   #race .stagecol{max-width:none;width:100%;height:100%;display:grid;grid-template-columns:minmax(88px,1fr) auto minmax(88px,1fr);grid-template-rows:auto minmax(0,1fr);gap:4px 10px;align-items:center}
   body.tilt-on #race .stagecol{grid-template-rows:auto 14px minmax(0,1fr)}
+  body.arrows-on #race .stagecol{grid-template-columns:auto minmax(196px,1fr)}
+  body.arrows-on.arrows-left #race .stagecol{grid-template-columns:minmax(196px,1fr) auto}
   #race .hud{grid-column:1 / -1;grid-row:1;gap:2px 12px;justify-content:space-between;flex-wrap:nowrap;overflow:hidden}
   #race .hud b{font-size:19px}
   #race .hud b.sm{font-size:15px;line-height:19px}
@@ -374,14 +389,19 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
   #race aside.tower{display:none}
   #stageWrap{grid-column:2;grid-row:2;justify-self:center;align-self:center;display:flex;align-items:center;justify-content:center}
   body.tilt-on #stageWrap{grid-row:3}
+  body.arrows-on #stageWrap{grid-column:1;grid-row:2}
+  body.arrows-on.arrows-left #stageWrap{grid-column:2;grid-row:2}
   #cv{width:min(calc((100dvh - 52px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 1.6),calc(100vw - 216px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));height:auto}
   body.tilt-on #cv{width:min(calc((100dvh - 70px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 1.6),calc(100vw - 216px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)))}
+  body.arrows-on #cv{width:min(calc((100dvh - 52px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 1.6),calc(100vw - 226px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));height:auto}
   .pad{display:contents}
   .padrow{display:contents}
   #tiltBar{grid-column:1 / -1;grid-row:2;justify-self:center;align-self:center;width:180px}
   #padL{grid-column:1;grid-row:2;align-self:stretch;max-width:none;min-height:0;flex-direction:column}
   #padR{grid-column:3;grid-row:2;align-self:stretch;max-width:none;min-height:0;flex-direction:column}
   body.tilt-on #padL,body.tilt-on #padR{grid-row:3}
+  body.arrows-on #arrowPad{grid-column:2;grid-row:2;align-self:end;justify-self:end;width:min(256px,100%);height:min(176px,100%);min-height:136px;margin:0}
+  body.arrows-on.arrows-left #arrowPad{grid-column:1;grid-row:2;justify-self:start}
   #padL.is-btns{flex-direction:row}
   #padR.is-btns{flex-direction:column-reverse}
   #padR.is-btns .pbtn+.pbtn{border-left:0;border-bottom:2px solid var(--line)}
@@ -444,7 +464,7 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
     </div>
     <p class="note mob-only" id="tiltNote" hidden></p>
     <p class="keys"><kbd>↑</kbd> <kbd>W</kbd> throttle · <kbd>↓</kbd> <kbd>S</kbd> brake / reverse · <kbd>←</kbd> <kbd>→</kbd> <kbd>A</kbd> <kbd>D</kbd> steer · <kbd>Space</kbd> pause · <kbd>F</kbd> full screen · <kbd>R</kbd> restart · <kbd>Esc</kbd> back to garage. Grass and sand slow you down, and a wet track has less grip. Choose your starting compound before qualifying and the race, and pit stops pause so you can pick Soft (red, fastest), Medium (yellow, balanced), Hard (white, longest-lasting), or Wet (blue) tyres—or keep your current set to just refuel and repair. Dry and wet compounds are slow in the other's conditions. Tuck in behind another car on a straight for a slipstream. Fuel and medium tyres last about six laps: to pit, stop in the pit strip beside the start straight. Contact with other cars damages and slows both.</p>
-    <p class="keys mob-keys">On-screen pedals appear during the race—or switch <b>Steer</b> to <b>Slide</b> (analog thumb bar) or <b>Tilt</b> (steer like a wheel, left thumb brakes, right thumb accelerates). Grass and sand slow you down, and a wet track has less grip. Choose your starting tyres before the race, and stop in the pit strip beside the start straight to refuel, repair, and change compounds.</p>
+    <p class="keys mob-keys">On-screen arrow keys appear during the race (with <b>↖</b> and <b>↗</b> corners so one thumb can hold <b>↑</b> gas and rock left/right to steer, or use two fingers like a keyboard)—or switch <b>Steer</b> to <b>Split</b>, <b>Slide</b>, or <b>Tilt</b>. Grass and sand slow you down, and a wet track has less grip. Choose your starting tyres before the race, and stop in the pit strip beside the start straight to refuel, repair, and change compounds.</p>
     <div class="mob-start-bar" id="mobStartBar" aria-hidden="true">
       <div class="msb-meta"><b id="mobStartTrack">Bahrain</b><small id="mobStartSub">Scuderia Rossa GP · 10 laps</small></div>
       <button type="button" class="cta" id="mobStartBtn">Start race</button>
@@ -484,6 +504,7 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
             <div class="pmrow"><span class="label">Steer</span><div class="seg" id="pmCtrlSeg" role="group" aria-label="Steering control"></div></div>
             <p class="note" id="pmTiltNote" hidden></p>
             <div class="pmrow" id="pmTiltRow" hidden><span class="label">Tilt</span><div class="seg" id="pmSensSeg" role="group" aria-label="Tilt sensitivity"></div><button type="button" class="ghost sm" id="pmCalBtn">Level zero</button></div>
+            <div class="pmrow" id="pmArrowRow" hidden><span class="label">Align</span><div class="seg" id="pmArrowPosSeg" role="group" aria-label="Arrow cluster position"></div></div>
             <div class="pmrow"><span class="label">Auto-gas</span><div class="seg" id="pmAutoSeg" role="group" aria-label="Auto throttle"></div></div>
             <div class="pmrow"><span class="label">Sound</span><div class="pmvol"><div class="vol"><button type="button" id="pmSndBtn">Sound 80%</button><input id="pmVolRange" type="range" min="0" max="100" step="1" value="80" aria-label="Sound volume"></div></div></div>
             <div class="pmactions"><button type="button" class="ghost" id="pmFsBtn">Full screen</button><button type="button" class="ghost" id="pmRestartBtn">Restart</button><button type="button" class="ghost" id="pmQuitBtn">Garage</button></div>
@@ -492,7 +513,15 @@ td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:
       </div>
       <div class="pad" id="pad">
         <div id="tiltBar" class="tiltbar" hidden aria-hidden="true"><span class="tiltdz"></span><span class="tiltmid"></span><i id="tiltPuck"></i></div>
-        <div class="padrow">
+        <div class="arrowpad pos-center" id="arrowPad" hidden role="group" aria-label="Arrow key controls">
+          <span class="akey diag" data-ak="ul" aria-label="Throttle and steer left">↖</span>
+          <span class="akey up" data-ak="up" aria-label="Throttle">↑<small>Gas</small></span>
+          <span class="akey diag" data-ak="ur" aria-label="Throttle and steer right">↗</span>
+          <span class="akey" data-ak="left" aria-label="Steer left">←</span>
+          <span class="akey down" data-ak="down" aria-label="Brake and reverse">↓<small>Brk</small></span>
+          <span class="akey" data-ak="right" aria-label="Steer right">→</span>
+        </div>
+        <div class="padrow" id="padRow">
           <div class="padzone is-btns" id="padL" role="group" aria-label="Steering controls"></div>
           <div class="padzone is-btns" id="padR" role="group" aria-label="Pedal controls"></div>
         </div>
@@ -811,10 +840,13 @@ const newCH=()=>({round:0,pts:{},results:[],quali:!!sel.quali,phase:sel.quali?'q
 
 const sel={track:store.get('track',0),car:store.get('car',1),laps:store.get('laps2',10),quali:store.get('quali',1)?1:0,diff:store.get('diff3',store.get('diff2',1)+1),mode:store.get('mode',0)};
 if(!BUILT[sel.track])sel.track=0;if(!CARS[sel.car])sel.car=1;if(!LAPS.includes(sel.laps))sel.laps=10;if(!DIFFS[sel.diff])sel.diff=2;if(sel.mode!==1)sel.mode=0;
-const CTRL_MODES=[['buttons','Buttons'],['slide','Slide'],['tilt','Tilt']];
-const _rawCtrl=store.get('ctrl','buttons');
+const CTRL_MODES=[['arrows','Arrows'],['buttons','Split'],['slide','Slide'],['tilt','Tilt']];
+const ARROW_POS=['left','center','right'];
+const _rawCtrl=store.get('ctrl2','arrows');
+const _rawAPos=store.get('arrowPos','center');
 const mob={
-  ctrl:CTRL_MODES.some(m=>m[0]===_rawCtrl)?_rawCtrl:'buttons',
+  ctrl:CTRL_MODES.some(m=>m[0]===_rawCtrl)?_rawCtrl:'arrows',
+  arrowPos:ARROW_POS.includes(_rawAPos)?_rawAPos:'center',
   sens:clamp(+store.get('tiltSens',1)||0,0,2),
   autoGas:!!store.get('autoGas',0),
   gas:0,brk:0,btnL:0,btnR:0,
@@ -900,6 +932,8 @@ function buildGarage(){
     for(const box of[gcs,pcs]){const b=document.createElement('button');b.type='button';b.dataset.ctrl=id;b.textContent=lbl;b.onclick=()=>selectCtrlMode(id);box.appendChild(b);}
   });
   ['Low','Med','High'].forEach((lbl,i)=>{const b=document.createElement('button');b.type='button';b.textContent=lbl;b.onclick=()=>{mob.sens=i;store.set('tiltSens',i);syncMobUI();};pss.appendChild(b);});
+  const aps=$('pmArrowPosSeg');
+  ['Left','Center','Right'].forEach((lbl,i)=>{const b=document.createElement('button');b.type='button';b.dataset.pos=ARROW_POS[i];b.textContent=lbl;b.onclick=()=>{mob.arrowPos=ARROW_POS[i];store.set('arrowPos',mob.arrowPos);syncMobUI();if(G&&!$('race').hidden)setTimeout(resize,20);};aps.appendChild(b);});
   ['Off','On'].forEach((lbl,i)=>{const b=document.createElement('button');b.type='button';b.textContent=lbl;b.onclick=()=>setAutoGas(!!i);pas.appendChild(b);});
   syncMobUI();
   if('IntersectionObserver' in window){new IntersectionObserver(es=>{mobStartInView=es[0].isIntersecting;updateMobStartBar();},{threshold:.2}).observe($('startBtn'));}
@@ -1138,12 +1172,8 @@ function step(dt){
       hBrk=mob.brk;
       const autoOut=mob.autoGas&&c.pit&&c.tyreDone&&c.fuel>.99&&c.dmg<.02&&!hBrk;
       hThr=mob.gas||((mob.autoGas&&G.state==='race'&&!hBrk&&(!c.pl||autoOut))?1:0);
-      if(mob.ctrl==='buttons'){
-        const tS=mob.btnR-mob.btnL,sp=Math.hypot(c.vx,c.vy);
-        if(!tS||tS*mob.rampSteer<0)mob.rampSteer=0;
-        else{const rate=sp>130?17:28;mob.rampSteer+=clamp(tS-mob.rampSteer,-rate*dt,rate*dt);}
-        hStr=mob.rampSteer;
-      }else if(mob.ctrl==='slide')hStr=mob.slideSteer;
+      if(mob.ctrl==='arrows'||mob.ctrl==='buttons')hStr=mob.btnR-mob.btnL;
+      else if(mob.ctrl==='slide')hStr=mob.slideSteer;
       else hStr=mob.tiltSteer;
     }
     if(human)mob.lastSteer=hStr;
@@ -1393,11 +1423,11 @@ const pitButtons=()=>G&&G.pitMode==='start'?[...$('pitGrid').children]:[...$('pi
   });
   $('pitKeep').onclick=()=>choosePitTyre('keep');
 })();
-const padPtrs=new Map();
+const padPtrs=new Map(),arrowPtrs=new Map();
 function clearInputs(){
   keys.up=keys.down=keys.left=keys.right=0;
   mob.gas=mob.brk=mob.btnL=mob.btnR=mob.rampSteer=mob.slideSteer=0;
-  padPtrs.clear();
+  padPtrs.clear();arrowPtrs.clear();
   for(const el of $('pad').querySelectorAll('.on,.active'))el.classList.remove('on','active');
   const sp=$('slidePuck');if(sp)sp.style.transform='translateX(0px)';
 }
@@ -1544,13 +1574,24 @@ function bindTiltSensor(){
 }
 syncMobUI=()=>{
   const ci=Math.max(0,CTRL_MODES.findIndex(m=>m[0]===mob.ctrl));
+  const isArr=mob.ctrl==='arrows';
   if($('gCtrlSeg'))press($('gCtrlSeg'),ci);
   if($('pmCtrlSeg'))press($('pmCtrlSeg'),ci);
   if($('pmSensSeg'))press($('pmSensSeg'),mob.sens);
+  if($('pmArrowPosSeg'))press($('pmArrowPosSeg'),Math.max(0,ARROW_POS.indexOf(mob.arrowPos)));
   if($('pmAutoSeg'))press($('pmAutoSeg'),mob.autoGas?1:0);
   if($('pmTiltRow'))$('pmTiltRow').hidden=mob.ctrl!=='tilt';
+  if($('pmArrowRow'))$('pmArrowRow').hidden=!isArr;
   if($('tiltBar'))$('tiltBar').hidden=mob.ctrl!=='tilt';
+  if($('arrowPad')){
+    $('arrowPad').hidden=!isArr;
+    $('arrowPad').classList.remove('pos-left','pos-center','pos-right');
+    $('arrowPad').classList.add('pos-'+mob.arrowPos);
+  }
+  if($('padRow'))$('padRow').hidden=isArr;
   document.body.classList.toggle('tilt-on',mob.ctrl==='tilt');
+  document.body.classList.toggle('arrows-on',isArr);
+  document.body.classList.toggle('arrows-left',isArr&&mob.arrowPos==='left');
   if(mob.ctrl==='tilt'&&!mob.permDenied)setTiltNote('Hold your phone comfortably and steer like a wheel. Tap Level zero if it feels tilted.');
   else if(!mob.permDenied)setTiltNote('');
   renderPad();
@@ -1566,18 +1607,57 @@ selectCtrlMode=async mode=>{
       if(DM&&typeof DM.requestPermission==='function')reqs.push(DM.requestPermission());
       if(reqs.length){
         const res=await Promise.all(reqs);
-        if(!res.some(r=>r==='granted')){mob.permDenied=true;setTiltNote('Motion permission was denied. Enable it in browser settings or use Slide / Buttons.');return;}
+        if(!res.some(r=>r==='granted')){mob.permDenied=true;setTiltNote('Motion permission was denied. Enable it in browser settings or use Arrows / Split / Slide.');return;}
       }
     }catch(_){
-      mob.permDenied=true;setTiltNote('Motion sensors are unavailable in this browser. Try Slide or Buttons.');return;
+      mob.permDenied=true;setTiltNote('Motion sensors are unavailable in this browser. Try Arrows, Split, or Slide.');return;
     }
     bindTiltSensor();
     mob.tiltZero=0;mob.tiltSteer=0;
   }
-  mob.ctrl=mode;store.set('ctrl',mode);clearInputs();syncMobUI();
+  mob.ctrl=mode;store.set('ctrl2',mode);clearInputs();syncMobUI();
   if(G&&!$('race').hidden)setTimeout(resize,20);
 };
 setAutoGas=v=>{mob.autoGas=!!v;store.set('autoGas',v?1:0);clearInputs();syncMobUI();};
+function applyArrowPointers(){
+  let bL=0,bR=0,gas=0,brk=0,ul=0,ur=0;
+  const ap=$('arrowPad'),r=ap.getBoundingClientRect();
+  for(const pt of arrowPtrs.values()){
+    const col=clamp(Math.floor((pt.x-r.left)/Math.max(1,r.width)*3),0,2);
+    const row=(pt.y-r.top)<r.height*.5?0:1;
+    if(row===0){
+      gas=1;
+      if(col===0){bL=1;ul=1;}
+      else if(col===2){bR=1;ur=1;}
+    }else{
+      if(col===0)bL=1;
+      else if(col===1)brk=1;
+      else bR=1;
+    }
+  }
+  mob.btnL=bL;mob.btnR=bR;mob.gas=gas;mob.brk=brk;
+  const set=(k,on)=>{const el=ap.querySelector(`[data-ak="${k}"]`);if(el)el.classList.toggle('on',!!on);};
+  set('up',gas||(mob.autoGas&&G&&G.state==='race'&&!brk));
+  set('down',brk);set('left',bL);set('right',bR);set('ul',ul);set('ur',ur);
+}
+{
+  const ap=$('arrowPad');
+  ap.addEventListener('pointerdown',e=>{
+    if(G&&(G.pitPick||G.paused))return;
+    e.preventDefault();
+    try{ap.setPointerCapture(e.pointerId);}catch(_){}
+    arrowPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    applyArrowPointers();
+  });
+  ap.addEventListener('pointermove',e=>{
+    const pt=arrowPtrs.get(e.pointerId);if(!pt)return;
+    e.preventDefault();pt.x=e.clientX;pt.y=e.clientY;applyArrowPointers();
+  });
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])ap.addEventListener(ev,e=>{
+    if(arrowPtrs.delete(e.pointerId))applyArrowPointers();
+  });
+  ap.addEventListener('contextmenu',e=>e.preventDefault());
+}
 renderPad=()=>{
   const pl=$('padL'),pr=$('padR');if(!pl||!pr)return;
   pl.className='padzone';pr.className='padzone';
