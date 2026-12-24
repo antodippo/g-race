@@ -30,7 +30,7 @@ A top-down, single-screen Formula racing game that runs in the browser. No insta
 | R | Restart |
 | Esc | Back to the garage |
 
-On a phone, on-screen pedals appear during the race.
+On a phone, an inverted-T **Arrows** cluster (`↑` over `← ↓ →`, plus `↖`/`↗` gas+steer corners for one-thumb play and full multi-touch for two fingers) appears during the race with instant 1:1 keyboard steering and Left/Center/Right alignment. Switch **Steer** in the garage or pause menu between **Arrows**, **Split** (slideable left/right & gas/brake pads), **Slide** (analog thumb bar), and **Tilt** (wheel-style tilt steering with sensitivity presets, Level zero calibration, and optional **Auto-gas**).
 
 ## Running locally
 
