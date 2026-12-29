@@ -85,8 +85,8 @@ body{box-sizing:border-box;margin:0;background:var(--asphalt);color:var(--chalk)
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-top:max(18px,env(safe-area-inset-top,0px));padding-bottom:max(18px,env(safe-area-inset-bottom,0px))}
 img{max-width:100%}
-.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-main{display:flex;flex-direction:column;gap:18px}
+.wrap{max-width:1180px;width:100%;min-width:0;box-sizing:border-box;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+main{display:flex;flex-direction:column;gap:18px;min-width:0;max-width:100%}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
@@ -285,16 +285,48 @@ table.sum td.p2,table.sum td.p3{font-weight:600}
 table.sum td.out{color:var(--dim)}
 table.sum sup{font-size:9px;color:var(--go);margin-left:2px;letter-spacing:.04em}
 /* results */
-.res{display:flex;flex-direction:column;gap:16px;max-width:720px}
+.res{display:flex;flex-direction:column;gap:16px;max-width:860px;width:100%;min-width:0;box-sizing:border-box}
 .res h2{font-size:clamp(34px,6vw,54px);font-weight:800;text-transform:uppercase;font-style:italic}
 .res h2 span{color:var(--flag)}
-.tblwrap{overflow-x:auto}
+.resmeta{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:10px 14px}
+.resmeta>div{display:flex;flex-direction:column;gap:2px}
+.resmeta b{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.05;color:var(--chalk);font-variant-numeric:tabular-nums}
+.resmeta .recpill{margin-left:auto;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--flag);background:rgba(244,198,61,.14);border:1.5px solid var(--flag);border-radius:5px;padding:4px 9px}
+@media (max-width:520px){.resmeta{gap:8px 16px;padding:9px 11px}.resmeta b{font-size:18px}.resmeta .recpill{margin-left:0}}
+.tblwrap{overflow-x:auto;max-width:100%;min-width:0}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th{text-align:left;font-family:var(--display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:6px 10px;border-bottom:2px solid var(--line)}
 td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 tr.me td{background:var(--panel-2);color:var(--flag)}
 td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px;vertical-align:-1px}
+td i.tdot{width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
 .row{display:flex;gap:12px;flex-wrap:wrap}
+/* fastest laps panel */
+#lapsPanel{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
+.laptabs{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
+.laptab{background:var(--asphalt);border:2px solid var(--line);border-radius:6px;padding:5px 11px;font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);white-space:nowrap;flex:none;transition:border-color .1s,background .1s,color .1s}
+.laptab:hover{border-color:var(--chalk);color:var(--chalk)}
+.laptab[aria-selected="true"]{border-color:var(--flag);background:var(--panel-2);color:var(--chalk)}
+.laphead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 16px}
+.laptitle{display:flex;flex-direction:column;gap:3px}
+.laptitle h3{font-size:24px;font-weight:800;text-transform:uppercase;font-style:italic}
+.laptbl td.rk1{color:var(--flag);font-weight:700}
+.laptbl tr.clickrow{cursor:pointer}
+.laptbl tr.clickrow:hover td{background:var(--panel-2)}
+#clearLapsBtn.warn-arm{border-color:var(--kerb);color:#fff;background:rgba(229,72,47,.25)}
+@media (max-width:640px){.laptabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.laptabs::-webkit-scrollbar{display:none}}
+/* share image modal */
+#shareModal{position:fixed;inset:0;border-radius:0;z-index:40;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+.sharecard{width:min(740px,100%);gap:12px}
+.sharehead{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid var(--line);padding-bottom:8px;flex-wrap:wrap}
+.sharehead h2{font-size:26px;font-weight:800;font-style:italic;text-transform:uppercase}
+.sharehead .seg button{padding:5px 12px;font-size:15px}
+.shareprev{background:#0f141a;border:2px solid var(--line);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:180px}
+.shareimg{display:block;width:100%;height:auto;max-height:58dvh;object-fit:contain}
+.shareacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.shareacts .cta.sm{padding:8px 18px;font-size:18px}
+.shareacts .ghost.sm{padding:7px 14px;font-size:15px}
+@media (max-width:520px){.shareacts button{flex:1;min-width:120px;text-align:center}.sharecard{padding:12px}}
 /* crawlable pit-board footer */
 .about{border-top:2px solid var(--line);padding-top:16px;margin-top:6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 24px;color:var(--dim);font-size:13px}
 .about h2{font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--chalk);margin-bottom:5px}
@@ -544,7 +576,16 @@ body.online #race .hud .sp #pauseBtn{display:none}
       <div class="simpeers" id="simPeers"></div>
     </div>
     <div class="group"><h2 class="label">Circuit</h2><div class="tracks" id="trackList"></div><noscript><p class="note">JavaScript is required to render the circuits and run the race simulation.</p></noscript><p class="note" id="champNote" hidden>Championship: click circuits to add or remove them from the season (highlighted ones are in). Rounds run in the order shown. With qualifying on, you run three timed laps alone on track before each race and the fastest lap sets the grid; with it off the grid is random. Points 25-18-15-12-10-8-6-4-2-1, plus 1 for the fastest lap of each race.</p></div>
-    <div class="row"><button class="ghost sm" id="newTrackBtn">New track</button><button class="ghost sm" id="editTrackBtn">Edit</button><button class="ghost sm" id="delTrackBtn" hidden>Delete</button></div>
+    <div class="row"><button class="ghost sm" id="lapsBoardBtn" aria-expanded="false">Fastest laps</button><button class="ghost sm" id="newTrackBtn">New track</button><button class="ghost sm" id="editTrackBtn">Edit</button><button class="ghost sm" id="delTrackBtn" hidden>Delete</button></div>
+    <div id="lapsPanel" class="panel" hidden>
+      <div class="laptabs" id="lapTabs" role="tablist" aria-label="Circuit fastest laps"></div>
+      <div class="laphead">
+        <div class="laptitle"><h3 id="lapTitle"></h3><p class="note" id="lapSub"></p></div>
+        <div class="row"><button type="button" class="cta sm" id="shareLapsBtn">Share fastest laps</button><button type="button" class="ghost sm" id="clearLapsBtn" hidden>Clear times</button></div>
+      </div>
+      <div class="tblwrap" id="lapTblWrap"><table class="laptbl"><thead id="lapHead"></thead><tbody id="lapBody"></tbody></table></div>
+      <p class="note" id="lapEmpty" hidden></p>
+    </div>
     <div class="group"><h2 class="label">Your team — you drive the plain car, your team-mate's has white wings and a white helmet</h2><div class="cars" id="carList"></div>
       <div class="row"><button class="ghost sm" id="editCarBtn">Edit team</button></div>
       <div id="carEd" class="panel" hidden>
@@ -671,11 +712,30 @@ body.online #race .hud .sp #pauseBtn{display:none}
 
   <section id="results" class="res" hidden>
     <h2 id="resTitle"></h2>
+    <div class="resmeta" id="resMeta"></div>
+    <h3 id="gpSubTitle" hidden></h3>
     <div class="tblwrap"><table id="resTable"><thead><tr><th>Pos</th><th>Driver</th><th>Team</th><th>Race</th><th>Best lap</th><th class="pts">Points</th></tr></thead><tbody id="resBody"></tbody></table></div>
     <div id="champBox" class="group" hidden><div id="calBox" class="group"><h3 id="calTitle"></h3><ol class="cal" id="calList"></ol></div><div id="sumBox" class="group" hidden><h3>Season summary</h3><p class="note">Finishing position at each Grand Prix. FL marks the fastest lap.</p><div class="tblwrap"><table class="sum"><thead id="sumHead"></thead><tbody id="sumBody"></tbody></table></div></div><h3 id="champTitle"></h3><div class="tblwrap"><table><thead><tr><th>Pos</th><th>Driver</th><th>Team</th><th>Points</th></tr></thead><tbody id="champBody"></tbody></table></div><h3>Teams</h3><div class="tblwrap"><table><thead><tr><th>Pos</th><th>Team</th><th>Drivers</th><th>Points</th></tr></thead><tbody id="teamBody"></tbody></table></div></div>
-    <div class="row"><button class="cta" id="againBtn">Race again</button><button class="ghost" id="shareResBtn">Share result</button><button class="ghost" id="backBtn">Back to garage</button></div>
+    <div class="row"><button class="cta" id="againBtn">Race again</button><button class="ghost" id="shareResBtn">Share summary</button><button class="ghost" id="shareChampBtn" hidden>Share championship</button><button class="ghost" id="resLapsBtn">Fastest laps</button><button class="ghost" id="backBtn">Back to garage</button></div>
     <p class="note" id="shareMsg" hidden></p>
   </section>
+  <div id="shareModal" class="pitmodal" role="dialog" aria-modal="true" aria-labelledby="shareTitle" hidden>
+    <div class="pitcard sharecard">
+      <div class="sharehead">
+        <h2 id="shareTitle">Share summary</h2>
+        <div class="seg" id="shareKindSeg" role="group" aria-label="Card type" hidden></div>
+      </div>
+      <div class="shareprev"><img id="shareImg" class="shareimg" alt="Shareable G-Race summary image"></div>
+      <div class="shareacts">
+        <button type="button" class="cta sm" id="shareNativeBtn" hidden>Share image</button>
+        <button type="button" class="cta sm" id="shareDlBtn">Download PNG</button>
+        <button type="button" class="ghost sm" id="shareCopyImgBtn" hidden>Copy image</button>
+        <button type="button" class="ghost sm" id="shareCopyTxtBtn">Copy text &amp; link</button>
+        <button type="button" class="ghost sm" id="shareCloseBtn">Close</button>
+      </div>
+      <p class="note" id="shareModalMsg" hidden></p>
+    </div>
+  </div>
   </main>
 
   <footer class="about" id="about">
@@ -1017,18 +1077,137 @@ const canFS=()=>!!(document.documentElement.requestFullscreen||document.document
 const vibe=ms=>{try{if(isMobileUI()&&navigator.vibrate)navigator.vibrate(ms);}catch(_){}};
 let syncMobUI=()=>{},selectCtrlMode=()=>{},setAutoGas=()=>{},renderPad=()=>{},syncWakeLock=()=>{},buildTowerNodes=()=>{},towerNodes=[],tyreDot=null,tyreLbl=null,lastFrameNow=0,pmRestartArm=false,pmQuitArm=false;
 
+/* ---------- fastest laps & escaping ---------- */
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MAX_FASTEST_LAPS=10;
+const fmtDate=ts=>{if(!ts||!Number.isFinite(+ts))return '–';try{return new Date(+ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(_){return '–';}};
+const wxSummary=g=>g.pat==='dry'?'Dry':g.pat==='wet'?'Wet':'Changeable';
+function getTrackLaps(tid){
+  if(!tid||tid==='test')return[];
+  let raw=store.get('laps.'+tid,null);
+  if(!Array.isArray(raw)){
+    const old=store.get('best.'+tid,null);
+    if(old!=null&&Number.isFinite(+old)&&+old>0){
+      raw=[{t:+Number(old).toFixed(3),car:null,team:null,color:null,tyre:null,wx:null,mode:'Record',diff:null,ts:null}];
+      store.set('laps.'+tid,raw);
+    }else raw=[];
+  }
+  return raw.filter(e=>e&&Number.isFinite(+e.t)&&+e.t>0)
+    .map(e=>({...e,t:+e.t}))
+    .sort((a,b)=>a.t-b.t||(a.ts||0)-(b.ts||0))
+    .slice(0,MAX_FASTEST_LAPS);
+}
+function recordFastestLap(T,c,lapTime){
+  if(!T||!T.id||T.id==='test'||!Number.isFinite(lapTime)||lapTime<=0)return 0;
+  const entry={
+    t:+lapTime.toFixed(3),
+    car:c.spec.id,
+    team:c.spec.name,
+    color:c.spec.color,
+    tyre:c.tyreType,
+    wx:G?(G.wet>.6?'Wet':G.wet>.15?'Damp':'Dry'):null,
+    mode:G?(G.test?'Test':G.quali?'Quali':G.online?'Online':CH?'Champ':'Race'):'Race',
+    diff:G&&!G.test&&!G.quali&&G.D?G.D.name:null,
+    ts:Date.now()
+  };
+  const list=[...getTrackLaps(T.id),entry]
+    .sort((a,b)=>a.t-b.t||(a.ts||0)-(b.ts||0))
+    .slice(0,MAX_FASTEST_LAPS);
+  const rank=list.indexOf(entry)+1;
+  store.set('laps.'+T.id,list);
+  store.set('best.'+T.id,list[0].t);
+  const el=document.querySelector(`[data-best="${T.id}"]`);
+  if(el)el.textContent=fmt(list[0].t);
+  if(G&&rank>0&&(!G.bestRank||rank<G.bestRank)){G.bestRank=rank;G.bestRankTime=entry.t;}
+  return rank;
+}
+function clearTrackLaps(tid){
+  if(!tid)return;
+  try{localStorage.removeItem('kgp.laps.'+tid);localStorage.removeItem('kgp.best.'+tid);}catch(_){}
+  const el=document.querySelector(`[data-best="${tid}"]`);
+  if(el)el.textContent='–';
+  if($('lapsPanel')&&!$('lapsPanel').hidden)renderLapsPanel();
+}
+let lapViewId=null,clearLapArm=false;
+const lapSessionLbl=e=>e?(e.mode||'Record')+(e.diff?' · '+e.diff:''):'–';
+function renderLapsPanel(){
+  const tabs=$('lapTabs');if(!tabs)return;
+  if(lapViewId!=='all'&&!BUILT.some(t=>t.id===lapViewId))lapViewId=(BUILT[sel.track]||BUILT[0]).id;
+  clearLapArm=false;
+  tabs.textContent='';
+  const addTab=(id,label)=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='laptab';b.setAttribute('role','tab');
+    b.dataset.tid=id;b.textContent=label;
+    b.setAttribute('aria-selected',lapViewId===id?'true':'false');
+    b.onclick=()=>{lapViewId=id;renderLapsPanel();};
+    tabs.appendChild(b);
+  };
+  addTab('all','All circuits');
+  BUILT.forEach(T=>addTab(T.id,T.name));
+  if(lapViewId==='all'){
+    const rows=BUILT.map(T=>{const l=getTrackLaps(T.id);return{T,top:l[0]||null,count:l.length};});
+    const setCount=rows.filter(r=>r.top).length;
+    $('lapTitle').textContent='All circuits — Fastest laps';
+    $('lapSub').textContent=`${setCount} of ${rows.length} circuits with a personal record · click a row to inspect`;
+    $('clearLapsBtn').hidden=true;
+    $('shareLapsBtn').disabled=setCount===0;
+    $('lapTblWrap').hidden=false;$('lapEmpty').hidden=true;
+    $('lapHead').innerHTML='<tr><th>Circuit</th><th>Length</th><th>Fastest lap</th><th>Team</th><th>Tyres</th><th>Track</th><th>Session</th><th>Laps</th></tr>';
+    $('lapBody').innerHTML=rows.map(r=>{
+      const e=r.top,ty=e&&e.tyre&&TYRES[e.tyre]?TYRES[e.tyre]:null;
+      return `<tr class="clickrow" data-jump="${esc(r.T.id)}"><td><b>${esc(r.T.name)}</b></td><td>${r.T.km?r.T.km+' km':'Custom'}</td><td class="${e?'rk1':''}">${e?fmt(e.t):'–'}</td><td>${e&&e.team?`<i style="background:${esc(e.color||'#9aa7b4')}"></i>${esc(e.team)}`:'–'}</td><td>${ty?`<i class="tdot" style="background:${ty.color}"></i>${ty.name}`:'–'}</td><td>${e&&e.wx?esc(e.wx):'–'}</td><td>${e?esc(lapSessionLbl(e)):'–'}</td><td>${r.count||'–'}</td></tr>`;
+    }).join('');
+    [...$('lapBody').querySelectorAll('tr[data-jump]')].forEach(tr=>{
+      tr.onclick=()=>{lapViewId=tr.dataset.jump;renderLapsPanel();};
+    });
+    return;
+  }
+  const T=BUILT.find(t=>t.id===lapViewId)||BUILT[sel.track]||BUILT[0];
+  const list=getTrackLaps(T.id);
+  $('lapTitle').textContent=T.name+' — Fastest laps';
+  $('lapSub').textContent=(T.km?T.km+' km':'Custom circuit')+' · '+(list.length?`Top ${list.length}${list.length===1?' lap':' laps'} · Record ${fmt(list[0].t)}`:'No laps recorded yet');
+  $('clearLapsBtn').hidden=list.length===0;
+  $('clearLapsBtn').textContent='Clear times';
+  $('clearLapsBtn').classList.remove('warn-arm');
+  $('shareLapsBtn').disabled=list.length===0;
+  if(!list.length){
+    $('lapTblWrap').hidden=true;$('lapEmpty').hidden=false;
+    $('lapEmpty').textContent=`No fastest laps recorded on ${T.name} yet. Complete a lap in any race, qualifying session, or saved-track test drive to start your leaderboard.`;
+    return;
+  }
+  $('lapTblWrap').hidden=false;$('lapEmpty').hidden=true;
+  $('lapHead').innerHTML='<tr><th>#</th><th>Lap time</th><th>Gap</th><th>Team</th><th>Tyres</th><th>Track</th><th>Session</th><th>Date</th></tr>';
+  $('lapBody').innerHTML=list.map((e,i)=>{
+    const ty=e.tyre&&TYRES[e.tyre]?TYRES[e.tyre]:null;
+    const gap=i===0?'–':'+'+(e.t-list[0].t).toFixed(2)+' s';
+    return `<tr><td class="${i===0?'rk1':''}">${i+1}</td><td class="${i===0?'rk1':''}">${fmt(e.t)}</td><td>${gap}</td><td>${e.team?`<i style="background:${esc(e.color||'#9aa7b4')}"></i>${esc(e.team)}`:'–'}</td><td>${ty?`<i class="tdot" style="background:${ty.color}"></i>${ty.name}`:'–'}</td><td>${e.wx?esc(e.wx):'–'}</td><td>${esc(lapSessionLbl(e))}</td><td>${esc(fmtDate(e.ts))}</td></tr>`;
+  }).join('');
+}
+function openGarageLaps(tid){
+  toGarage();
+  const k=BUILT.findIndex(t=>t.id===tid);
+  if(k>=0){sel.track=k;store.set('track',k);updateTracks();}
+  lapViewId=k>=0?tid:(BUILT[sel.track]||BUILT[0]).id;
+  $('lapsPanel').hidden=false;
+  $('lapsBoardBtn').setAttribute('aria-expanded','true');
+  renderLapsPanel();
+  try{$('lapsPanel').scrollIntoView({behavior:'smooth',block:'nearest'});}catch(_){}
+}
+
 /* ---------- garage UI ---------- */
 function press(box,i){[...box.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
 function trackCard(T,i){
   const b=document.createElement('button');b.className='pick';b.id='track-'+T.id;
-  const best=store.get('best.'+T.id,null);
-  b.innerHTML=`<canvas width="480" height="300" aria-hidden="true"></canvas><div class="meta"><h3>${T.name}</h3><small>${T.blurb}</small><small>${T.cond}</small><small class="wxodds">Weather odds: dry ${Math.round(T.wx[0]*100)}% · wet ${Math.round(T.wx[1]*100)}% · changeable ${Math.round(T.wx[2]*100)}%</small><small>${T.km?T.km+' km':'Custom'} · your best lap <span data-best="${T.id}">${fmt(best)}</span></small></div>`;
+  const tl=getTrackLaps(T.id),best=tl.length?tl[0].t:null;
+  b.innerHTML=`<canvas width="480" height="300" aria-hidden="true"></canvas><div class="meta"><h3>${esc(T.name)}</h3><small>${esc(T.blurb)}</small><small>${esc(T.cond)}</small><small class="wxodds">Weather odds: dry ${Math.round(T.wx[0]*100)}% · wet ${Math.round(T.wx[1]*100)}% · changeable ${Math.round(T.wx[2]*100)}%</small><small>${T.km?T.km+' km':'Custom'} · your best lap <span data-best="${esc(T.id)}">${fmt(best)}</span></small></div>`;
   const g=b.firstChild.getContext('2d');g.scale(480/W,480/W);g.fillStyle=T.th.ground;g.fillRect(0,0,W,H);g.lineJoin='round';
   tracePath(g,T);g.strokeStyle='#e9e6da';g.lineWidth=T.width+12;g.stroke();tracePath(g,T);g.strokeStyle='#474c56';g.lineWidth=T.width;g.stroke();
   g.fillStyle='#f4c63d';g.beginPath();g.arc(T.X[0],T.Y[0],15,0,TAU);g.fill();
   b.onclick=()=>{sel.track=i;store.set('track',i);
     if(sel.mode){const k=season.indexOf(T.id);if(k<0)season.push(T.id);else if(season.length>1)season.splice(k,1);store.set('season',season);}
-    updateTracks();};
+    updateTracks();
+    if(!$('lapsPanel').hidden&&lapViewId!=='all'){lapViewId=T.id;renderLapsPanel();}};
   return b;
 }
 let delArm=false,mobStartInView=false;
@@ -1039,7 +1218,7 @@ function updateMobStartBar(){
   const bar=$('mobStartBar');
   if(bar){const showBar=!$('garage').hidden&&!mobStartInView;bar.classList.toggle('show',showBar);bar.setAttribute('aria-hidden',showBar?'false':'true');}
 }
-function renderTrackList(){const tl=$('trackList');tl.textContent='';if(!BUILT[sel.track])sel.track=0;BUILT.forEach((T,i)=>tl.appendChild(trackCard(T,i)));updateTracks();}
+function renderTrackList(){const tl=$('trackList');tl.textContent='';if(!BUILT[sel.track])sel.track=0;BUILT.forEach((T,i)=>tl.appendChild(trackCard(T,i)));updateTracks();if($('lapsPanel')&&!$('lapsPanel').hidden)renderLapsPanel();}
 function updateTracks(){
   const tl=$('trackList');tl.classList.toggle('champ',!!sel.mode);
   [...tl.children].forEach((b,i)=>{b.setAttribute('aria-pressed',sel.mode?season.includes(BUILT[i].id):i===sel.track);b.classList.toggle('cur',i===sel.track);});
@@ -1052,7 +1231,7 @@ function renderCarList(){
   CARS.forEach((s,i)=>{
     const b=document.createElement('button');b.className='pick car';b.id='car-'+s.id;
     const bar=(v,a,z)=>`<span class="bar"><i style="width:${Math.round(clamp((v-a)/(z-a),.06,1)*100)}%"></i></span>`;
-    b.innerHTML=`<canvas width="320" height="110" aria-hidden="true"></canvas><div class="meta"><h3>${s.name}</h3><small>Team-mate: ${s.drivers[1].name}</small><div class="bars"><span>Speed</span>${bar(s.top,RNG.top[0],RNG.top[1])}<span>Accel</span>${bar(s.power,RNG.power[0],RNG.power[1])}<span>Grip</span>${bar(s.lat,RNG.lat[0],RNG.lat[1])}</div></div>`;
+    b.innerHTML=`<canvas width="320" height="110" aria-hidden="true"></canvas><div class="meta"><h3>${esc(s.name)}</h3><small>Team-mate: ${esc(s.drivers[1].name)}</small><div class="bars"><span>Speed</span>${bar(s.top,RNG.top[0],RNG.top[1])}<span>Accel</span>${bar(s.power,RNG.power[0],RNG.power[1])}<span>Grip</span>${bar(s.lat,RNG.lat[0],RNG.lat[1])}</div></div>`;
     const g=b.firstChild.getContext('2d');g.translate(160,55);g.scale(6.5,6.5);g.rotate(-.12);g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(.6,1.2,13,5.4,0,0,TAU);g.fill();drawCar(g,s);
     b.onclick=()=>{if(sel.car!==i)flushCarEdit();sel.car=i;store.set('car',i);press(cl,i);$('editCarBtn').textContent='Edit '+CARS[i].name;updateMobStartBar();if(!$('carEd').hidden)ceOpen();};cl.appendChild(b);
   });
@@ -1097,6 +1276,18 @@ function buildGarage(){
   if('IntersectionObserver' in window){new IntersectionObserver(es=>{mobStartInView=es[0].isIntersecting;updateMobStartBar();},{threshold:.2}).observe($('startBtn'));}
   $('mobStartBtn').onclick=()=>$('startBtn').click();
   updateMobStartBar();
+  $('lapsBoardBtn').onclick=()=>{
+    const p=$('lapsPanel'),open=p.hidden;
+    p.hidden=!open;$('lapsBoardBtn').setAttribute('aria-expanded',open?'true':'false');
+    if(open){if(!lapViewId)lapViewId=(BUILT[sel.track]||BUILT[0]).id;renderLapsPanel();}
+  };
+  $('clearLapsBtn').onclick=()=>{
+    if(lapViewId==='all')return;
+    const T=BUILT.find(t=>t.id===lapViewId);if(!T)return;
+    if(!clearLapArm){clearLapArm=true;$('clearLapsBtn').textContent='Really clear '+T.name+'?';$('clearLapsBtn').classList.add('warn-arm');return;}
+    clearLapArm=false;clearTrackLaps(T.id);
+  };
+  $('shareLapsBtn').onclick=()=>openLapsShare(lapViewId);
   $('editCarBtn').onclick=()=>{const p=$('carEd');p.hidden=!p.hidden;if(!p.hidden){ceOpen();track('car_editor_open',{car:CARS[sel.car].id});}else flushCarEdit();};
   for(const id of['ceName','ceBody','ceWing','ceTrim','ceHelm','ceTop','cePow','ceLat'])$(id).addEventListener('input',ceChange);
   $('ceReset').onclick=()=>{const s=CARS[sel.car];ceDirty=null;delete teamEdits[s.id];applyTeam(sel.car,null);store.set('teams',teamEdits);renderCarList();ceOpen();$('ceMsg').textContent='Back to the factory car.';track('car_reset',{car:s.id});};
@@ -1110,6 +1301,7 @@ function buildGarage(){
   $('delTrackBtn').onclick=()=>{const T=BUILT[sel.track];if(!T.custom)return;
     if(!delArm){delArm=true;$('delTrackBtn').textContent='Really delete '+T.name+'?';return;}
     customs=customs.filter(c=>c.id!==T.id);season=season.filter(id=>id!==T.id);if(!season.length)season=TRACKS.map(t=>t.id);
+    try{localStorage.removeItem('kgp.laps.'+T.id);localStorage.removeItem('kgp.best.'+T.id);}catch(_){}
     store.set('tracks',customs);store.set('season',season);rebuild();sel.track=0;store.set('track',0);renderTrackList();track('track_delete');};
 }
 
@@ -1224,7 +1416,7 @@ function startRace(opt){
   const wind=T.wind?{a:o.windA!=null?o.windA:Math.random()*TAU,s:0,x:0,y:0}:null;
   G={T,layer,lg,cars,wind,me:cars.find(c=>c.me)||null,test,quali,online,livePit:!!(online||o.livePit),isHost:online?!!o.isHost:true,waitGo:!!o.waitGo,pitDeadline:o.startDeadline||0,firstFin:null,pairHit:{},pitStrip:false,
     laps,diff:D.m,D,state:'count',cd:3.4,lit:0,t:0,endT:0,wrong:0,parts:[],hitT:0,paused:false,pitPick:false,pitMode:null,
-    rain,wet,rv:rain?1:0,pat,wxC,surf:T.grip,brk:T.grip,note:'',noteT:0,carPool:pool};
+    rain,wet,rv:rain?1:0,pat,wxC,surf:T.grip,brk:T.grip,note:'',noteT:0,carPool:pool,bestRank:0,bestRankTime:null};
   const startTy=recommendStartTyre();
   for(const c of cars){c.tyreType=startTy;c.pitOrigTyre=startTy;}
   if(!test&&!quali)SESS.races++;
@@ -1438,7 +1630,8 @@ function step(dt){
     if(c.prog>=(c.laps+1)*T.N&&c.cp<T.CP.length){c.prog-=T.N;c.cp=0;c.cut=false;c.cuts++;c.lapStart=G.t;
       if(c.me&&!c.fin){G.note='LAP NOT COUNTED — TRACK CUT';G.noteT=3;tone(180,.35,.22,'sawtooth');}}
     if(c.prog>=(c.laps+1)*T.N){c.laps++;c.cp=0;c.last=G.t-c.lapStart;c.lapStart=G.t;const pb=c.best==null||c.last<c.best;if(pb)c.best=c.last;
-      if(c.me&&!c.fin){tone(660,.1,.18);if(pb&&c.laps>1)tone(990,.16,.18,'square',.11);}
+      const lr=(c.me&&c.human&&!autopilot&&T.id!=='test')?recordFastestLap(T,c,c.last):0;
+      if(c.me&&!c.fin){tone(660,.1,.18);if((pb&&c.laps>1)||lr===1)tone(990,.16,.18,'square',.11);}
       if(c.laps>=G.laps&&!c.fin)recordFinish(c,G.t);
       if(NET&&NET.onLap)NET.onLap(c);}
   }
@@ -1540,6 +1733,85 @@ function updateHud(){
   }
   if(G.pitStrip)refreshPitStrip();
 }
+let lastGpSnap=null,lastChampSnap=null,lastShareUrl='',lastShareModeInfo=null;
+const ORD=['','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'];
+const TRK_ABBR={bahrain:'BHR',sepang:'MAL',monaco:'MON',silverstone:'GBR',hungary:'HUN',spa:'BEL',monza:'ITA',interlagos:'BRA'};
+const trkAb=t=>TRK_ABBR[t.id]||t.name.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase();
+function makeGpSnap(r,T,opts){
+  const o=opts||{},m=G.me,pos=m?r.indexOf(m)+1:0,win=r[0]&&r[0].fin;
+  let fl=null;for(const c of G.cars)if(c.best!=null&&(!fl||c.best<fl.best))fl=c;
+  const rows=r.map((c,i)=>({
+    pos:i+1,
+    id:c.id,
+    name:c.name,
+    team:c.spec.name,
+    color:c.spec.color,
+    alt:!!c.alt,
+    mate:!!c.mate,
+    me:!!c.me,
+    time:G.quali?'grid '+(i+1):(c.fin?(i&&win!=null?'+'+(c.fin-win).toFixed(2)+' s':fmt(c.fin)):'on lap '+Math.min(G.laps,c.laps+1)),
+    best:fmt(c.best),
+    fl:c===fl,
+    pts:o.showPts?c.pts:null
+  }));
+  const headline=G.quali?`YOU QUALIFY`:m?(pos===1?'YOU WIN':'YOU FINISH'):`${(r[0]?r[0].name:'WINNER').toUpperCase()} WINS`;
+  const accent=G.quali?ORD[pos]:m?(pos===1?T.name:ORD[pos]):T.name;
+  return{
+    T,
+    trackName:T.name,
+    diffName:G.D.name+(G.online?' · Online':''),
+    laps:G.laps,
+    wx:wxSummary(G),
+    quali:!!G.quali,
+    showPts:!!o.showPts,
+    round:o.round||0,
+    totalRounds:o.totalRounds||0,
+    headline,
+    accent,
+    pos,
+    meSpec:m?{...m.spec}:(r[0]?{...r[0].spec}:null),
+    meTyre:m?m.tyreType:(r[0]?r[0].tyreType:'med'),
+    meBest:m&&m.best!=null?fmt(m.best):null,
+    bestRank:G.bestRank||0,
+    bestRankTime:G.bestRankTime!=null?fmt(G.bestRankTime):null,
+    rows
+  };
+}
+function renderMetaBar(items,recRank,recTime){
+  let h=items.map(([k,v])=>`<div><span class="label">${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
+  if(recRank>0){
+    h+=`<span class="recpill">${recRank===1?'New track record'+(recTime?' · '+esc(fmt(recTime)):''):'#'+recRank+' track fastest lap'}</span>`;
+  }
+  $('resMeta').innerHTML=h;
+}
+function wireResultShareButtons(sUrl){
+  const gpLabel=lastGpSnap.quali?'Qualifying':lastChampSnap?'Grand Prix':'Summary';
+  const openGp=(activeId)=>{
+    const modes=[];
+    if(lastChampSnap){
+      modes.push({
+        id:'champ',label:'Championship',title:'G-Race Championship',
+        filename:`g-race-championship-${lastChampSnap.done?'final':'r'+lastChampSnap.round}.png`,
+        text:`G-Race Championship (${lastChampSnap.diffName}): ${lastChampSnap.myPos?('Finished '+ORD[lastChampSnap.myPos]+' with '+lastChampSnap.myPts+' pts'):(lastChampSnap.st[0].name+' leads')}`,
+        url:sUrl,
+        render:()=>renderChampCard(lastChampSnap)
+      });
+    }
+    modes.push({
+      id:'gp',label:gpLabel,title:`G-Race · ${lastGpSnap.trackName}`,
+      filename:`g-race-${lastGpSnap.T.id||'race'}-${lastGpSnap.quali?'quali':'gp'}.png`,
+      text:lastGpSnap.quali
+        ?`G-Race · ${lastGpSnap.trackName} Qualifying (${lastGpSnap.diffName}): ${ORD[lastGpSnap.pos]}${lastGpSnap.meBest?' ('+lastGpSnap.meBest+')':''}`
+        :`G-Race · ${lastGpSnap.trackName} (${lastGpSnap.laps} laps, ${lastGpSnap.diffName}): ${lastGpSnap.pos?'Finished '+ORD[lastGpSnap.pos]+(lastGpSnap.meBest?' · Best lap '+lastGpSnap.meBest:''):(lastGpSnap.rows[0]?lastGpSnap.rows[0].name+' won':'Race finished')}`,
+      url:sUrl,
+      render:()=>renderGpCard(lastGpSnap)
+    });
+    track('result_share',{mode:lastShareModeInfo?lastShareModeInfo.mode:'single',track:lastShareModeInfo?lastShareModeInfo.track:'',pos:lastGpSnap.pos,card:activeId||'gp'});
+    openShareModal({title:activeId==='champ'?'Share championship':'Share summary',modes,activeId:activeId||(lastChampSnap&&lastChampSnap.done?'champ':'gp')});
+  };
+  $('shareResBtn').onclick=()=>openGp('gp');
+  $('shareChampBtn').onclick=()=>openGp('champ');
+}
 function finish(authOrder){
   cancelAnimationFrame(raf);closePitMenu();closePitStrip();$('pauseModal').hidden=true;syncWakeLock();
   if(Array.isArray(authOrder)&&authOrder.length){
@@ -1549,63 +1821,544 @@ function finish(authOrder){
   const m=G.me,pos=m?r.indexOf(m)+1:0,T=G.T;
   $('shareMsg').hidden=true;
   const sUrl=T.custom?shareUrl('track',encUrl({name:T.name,width:T.width,theme:T.theme,grip:T.grip,wear:T.wear,rain:T.rain??0,pit:T.pit,pts:T.pts})):(CH&&CH.done&&!G.quali)?(/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://antodippo.com/g-race/'):shareUrl('circuit',T.id);
-  const setShare=(txt,url)=>{$('shareResBtn').onclick=()=>{
-    track('result_share',{mode:G.online?'multi':raceMode(G),track:trackId(T),pos});
-    if(navigator.share){navigator.share({title:'G-Race',text:txt,url}).catch(()=>{});return;}
-    const full=txt+' — '+url,ok=()=>{$('shareMsg').hidden=false;$('shareMsg').textContent='Result link copied to clipboard.';};
-    const fb=()=>{const ta=document.createElement('textarea');ta.value=full;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(_){}ta.remove();ok();};
-    try{navigator.clipboard.writeText(full).then(ok,fb);}catch(e){fb();}
-  };};
-  if(m){const old=store.get('best.'+T.id,null);
-    if(m.best!=null&&(old==null||m.best<old)){store.set('best.'+T.id,m.best);const e=document.querySelector(`[data-best="${T.id}"]`);if(e)e.textContent=fmt(m.best);}}
+  lastShareUrl=sUrl;
+  lastShareModeInfo={mode:G.online?'multi':raceMode(G),track:trackId(T)};
+  if(G.online&&m&&m.best!=null&&T.id!=='test'){
+    const list=getTrackLaps(T.id);
+    if(!list.some(e=>Math.abs(e.t-m.best)<.002))recordFastestLap(T,m,m.best);
+  }
   let fl=null;for(const c of G.cars)if(c.best!=null&&(!fl||c.best<fl.best))fl=c;
   if(!G.test&&!G.quali)SESS.done++;
   track('race_finish',{mode:G.online?'multi':raceMode(G),track:trackId(T),car:m?m.spec.id:'spectator',diff:G.D.id,laps:G.laps,pos,won:pos===1?1:0,stops:m?m.stops:0,duration_s:Math.round(G.t),best_lap_s:m&&m.best!=null?+m.best.toFixed(2):null,round:CH?CH.round+1:0,online:G.online,humans:G.cars.filter(c=>c.human).length,is_host:G.isHost});
-  const ord=['','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'];
-  let title=m?(pos===1?'You win ':'You finish ')+`<span>${pos===1?T.name:ord[pos]}</span>`:`${r[0]?r[0].name:'Winner'} wins <span>${T.name}</span>`;
-  if(G.quali){CH.grid=r.map(c=>c.id);CH.phase='race';$('resTable').className='nopts';$('champBox').hidden=true;
-    $('resTitle').innerHTML=`You qualify <span>${ord[pos]}</span>`;$('againBtn').textContent='Start race: '+T.name;
-    $('resBody').innerHTML=r.map((c,i)=>`<tr class="${c.me?'me':''}"><td>${i+1}</td><td><i style="background:${c.spec.color}"></i>${c.name}${c.mate?'<small>team-mate</small>':''}</td><td>${c.spec.name}</td><td>grid ${i+1}</td><td>${fmt(c.best)}</td><td class="pts"></td></tr>`).join('');
-    setShare(`G-Race · ${T.name} Qualifying (${G.D.name}): ${ord[pos]} (${fmt(m&&m.best)})`,sUrl);
-    show('results');audioFrame();$('againBtn').focus();return;}
+  $('resLapsBtn').hidden=T.id==='test';
+  $('resLapsBtn').onclick=()=>openGarageLaps(T.id);
+  let title=m?(pos===1?'You win ':'You finish ')+`<span>${esc(pos===1?T.name:ORD[pos])}</span>`:`${esc(r[0]?r[0].name:'Winner')} wins <span>${esc(T.name)}</span>`;
+  if(G.quali){
+    CH.grid=r.map(c=>c.id);CH.phase='race';
+    lastChampSnap=null;
+    lastGpSnap=makeGpSnap(r,T,{showPts:false,round:CH.round+1,totalRounds:CH.tracks.length});
+    $('resTable').className='nopts';$('champBox').hidden=true;$('gpSubTitle').hidden=true;
+    $('resTitle').innerHTML=`You qualify <span>${ORD[pos]}</span>`;
+    renderMetaBar([['Track',T.name],['Opponents',G.D.name],['Session','Qualifying · 3 laps'],['Round',`${CH.round+1} of ${CH.tracks.length}`],['Conditions',wxSummary(G)]],G.bestRank,G.bestRankTime);
+    $('againBtn').textContent='Start race: '+T.name;
+    $('resBody').innerHTML=r.map((c,i)=>`<tr class="${c.me?'me':''}"><td>${i+1}</td><td><i style="background:${esc(c.spec.color)}"></i>${esc(c.name)}${c.mate?'<small>team-mate</small>':''}</td><td>${esc(c.spec.name)}</td><td>grid ${i+1}</td><td>${fmt(c.best)}</td><td class="pts"></td></tr>`).join('');
+    $('shareResBtn').textContent='Share qualifying';$('shareChampBtn').hidden=true;
+    wireResultShareButtons(sUrl);
+    show('results');audioFrame();$('againBtn').focus();return;
+  }
   $('resTable').className=CH?'':'nopts';$('champBox').hidden=!CH;
-  let champPos=0;
+  lastChampSnap=null;
+  let roundNum=0,totalRounds=0;
   if(CH){
     r.forEach((c,i)=>{c.pts=PTS[i]+(c===fl?1:0);CH.pts[c.id]=(CH.pts[c.id]||0)+c.pts;});
     CH.results.push({t:CH.tracks[CH.round],win:r[0].name,mine:pos,pos:Object.fromEntries(r.map((c,i)=>[c.id,i+1])),fl:fl?fl.id:null});
+    roundNum=CH.round+1;totalRounds=CH.tracks.length;
     CH.round++;CH.done=CH.round>=CH.tracks.length;CH.phase=CH.quali?'quali':'race';CH.grid=null;
     const st=G.cars.map(c=>({c,p:CH.pts[c.id]})).sort((a,b)=>b.p-a.p);
-    champPos=m?st.findIndex(e=>e.c.me)+1:0;
+    const champPos=m?st.findIndex(e=>e.c.me)+1:0;
     $('champTitle').textContent=CH.done?'Final standings':'Standings after round '+CH.round+' of '+CH.tracks.length;
-    $('champBody').innerHTML=st.map((e,i)=>`<tr class="${e.c.me?'me':''}"><td>${i+1}</td><td><i style="background:${e.c.spec.color}"></i>${e.c.name}${e.c.mate?'<small>team-mate</small>':''}</td><td>${e.c.spec.name}</td><td>${e.p}</td></tr>`).join('');
+    $('champBody').innerHTML=st.map((e,i)=>`<tr class="${e.c.me?'me':''}"><td>${i+1}</td><td><i style="background:${esc(e.c.spec.color)}"></i>${esc(e.c.name)}${e.c.mate?'<small>team-mate</small>':''}</td><td>${esc(e.c.spec.name)}</td><td>${e.p}</td></tr>`).join('');
     const tm=(G.carPool||CARS).map(s=>({s,p:(CH.pts[s.id+0]||0)+(CH.pts[s.id+1]||0)})).sort((a,b)=>b.p-a.p);
-    $('teamBody').innerHTML=tm.map((e,i)=>`<tr class="${m&&e.s===m.spec?'me':''}"><td>${i+1}</td><td><i style="background:${e.s.color}"></i>${e.s.name}</td><td>${e.s.drivers.map((d,k)=>{const c=G.cars.find(x=>x.id===e.s.id+k);return c?c.name:d.name;}).join(' · ')}</td><td>${e.p}</td></tr>`).join('');
-    // calendar: what has been raced and what is left
+    $('teamBody').innerHTML=tm.map((e,i)=>`<tr class="${m&&e.s===m.spec?'me':''}"><td>${i+1}</td><td><i style="background:${esc(e.s.color)}"></i>${esc(e.s.name)}</td><td>${e.s.drivers.map((d,k)=>{const c=G.cars.find(x=>x.id===e.s.id+k);return esc(c?c.name:d.name);}).join(' · ')}</td><td>${e.p}</td></tr>`).join('');
     const nDone=CH.results.length,nAll=CH.tracks.length,left=nAll-nDone;
     $('calTitle').textContent=CH.done?'All '+nAll+' rounds done':'Calendar: '+nDone+' of '+nAll+' done, '+left+' to go';
     $('calList').innerHTML=CH.tracks.map((ti,k)=>{const res=CH.results[k],nm=BUILT[ti].name;
-      if(res)return `<li class="done"><small>Round ${k+1} · done</small><b>${nm}</b><small>Won by ${res.win} · you ${ord[res.mine]}</small></li>`;
-      return `<li class="${k===nDone?'next':'todo'}"><small>Round ${k+1}</small><b>${nm}</b><small>${k===nDone?'Next race':'Still to race'}</small></li>`;}).join('');
+      if(res)return `<li class="done"><small>Round ${k+1} · done</small><b>${esc(nm)}</b><small>Won by ${esc(res.win)} · you ${ORD[res.mine]}</small></li>`;
+      return `<li class="${k===nDone?'next':'todo'}"><small>Round ${k+1}</small><b>${esc(nm)}</b><small>${k===nDone?'Next race':'Still to race'}</small></li>`;}).join('');
     $('calBox').hidden=CH.done;
-    // season summary: every driver's finishing position at each Grand Prix
     $('sumBox').hidden=!CH.done;
-    if(CH.done){const AB={bahrain:'BHR',sepang:'MAL',monaco:'MON',silverstone:'GBR',hungary:'HUN',spa:'BEL',monza:'ITA',interlagos:'BRA'};
-      const ab=t=>AB[t.id]||t.name.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase();
-      $('sumHead').innerHTML='<tr><th>Pos</th><th>Driver</th>'+CH.results.map(x=>{const t=BUILT[x.t];return `<th title="${t.name}">${ab(t)}</th>`}).join('')+'<th>Pts</th></tr>';
-      $('sumBody').innerHTML=st.map((e,i)=>`<tr class="${e.c.me?'me':''}"><td>${i+1}</td><td><i style="background:${e.c.spec.color}"></i>${e.c.name}${e.c.mate?'<small>team-mate</small>':''}</td>`+
+    if(CH.done){
+      $('sumHead').innerHTML='<tr><th>Pos</th><th>Driver</th>'+CH.results.map(x=>{const t=BUILT[x.t];return `<th title="${esc(t.name)}">${esc(trkAb(t))}</th>`}).join('')+'<th>Pts</th></tr>';
+      $('sumBody').innerHTML=st.map((e,i)=>`<tr class="${e.c.me?'me':''}"><td>${i+1}</td><td><i style="background:${esc(e.c.spec.color)}"></i>${esc(e.c.name)}${e.c.mate?'<small>team-mate</small>':''}</td>`+
         CH.results.map(x=>{const q=x.pos[e.c.id];return `<td class="${q<=3?'p'+q:q>8?'out':''}">${q}${x.fl===e.c.id?'<sup>FL</sup>':''}</td>`}).join('')+`<td><b>${e.p}</b></td></tr>`).join('');
       if(m){const cPos=st.findIndex(e=>e.c.me)+1;SESS.champDone++;
-        track('champ_finish',{rounds:nAll,quali:CH.quali,car:m.spec.id,diff:G.D.id,laps:sel.laps,pos:cPos,pts:CH.pts[m.id]||0,won:cPos===1?1:0});}}
-    if(CH.done)title=st[0].c.me?'You are <span>champion</span>':`${st[0].c.name} takes the <span>title</span>`;
+        track('champ_finish',{rounds:nAll,quali:CH.quali,car:m.spec.id,diff:G.D.id,laps:sel.laps,pos:cPos,pts:CH.pts[m.id]||0,won:cPos===1?1:0});}
+    }
+    if(CH.done)title=st[0].c.me?'You are <span>champion</span>':`${esc(st[0].c.name)} takes the <span>title</span>`;
     $('againBtn').textContent=CH.done?'New championship':'Next round: '+BUILT[CH.tracks[CH.round]].name;
-  }else $('againBtn').textContent=G.online?(G.isHost?'Back to lobby':'Waiting for host…'):'Race again';
+    lastChampSnap={
+      done:CH.done,round:CH.round,total:nAll,diffName:G.D.name,laps:G.laps,quali:!!CH.quali,
+      myPos:champPos,myPts:m?(CH.pts[m.id]||0):0,myOrd:ORD[champPos]||'',
+      meSpec:m?{...m.spec}:null,meTyre:m?m.tyreType:'med',
+      rounds:CH.tracks.map((ti,k)=>({ab:trkAb(BUILT[ti]),name:BUILT[ti].name,done:!!CH.results[k],res:CH.results[k]||null})),
+      st:st.map((e,i)=>({pos:i+1,id:e.c.id,name:e.c.name,team:e.c.spec.name,color:e.c.spec.color,alt:!!e.c.alt,mate:!!e.c.mate,me:!!e.c.me,pts:e.p})),
+      teams:tm.map((e,i)=>({pos:i+1,name:e.s.name,color:e.s.color,me:!!(m&&e.s===m.spec),drivers:e.s.drivers.map((d,k)=>{const c=G.cars.find(x=>x.id===e.s.id+k);return c?c.name:d.name;}).join(' · '),pts:e.p}))
+    };
+    if(CH.done){
+      renderMetaBar([['Championship',`${nAll} rounds · ${G.laps} laps`],['Opponents',G.D.name],['Qualifying',CH.quali?'On':'Off'],['Final GP',T.name]],G.bestRank,G.bestRankTime);
+      $('gpSubTitle').hidden=false;$('gpSubTitle').textContent=`Round ${nAll} result — ${T.name} (${G.D.name} opponents)`;
+      $('shareResBtn').textContent='Share final GP';$('shareChampBtn').hidden=false;$('shareChampBtn').textContent='Share championship';
+    }else{
+      renderMetaBar([['Track',T.name],['Opponents',G.D.name],['Championship',`Round ${CH.round} of ${nAll} · ${G.laps} laps`],['Conditions',wxSummary(G)]],G.bestRank,G.bestRankTime);
+      $('gpSubTitle').hidden=true;
+      $('shareResBtn').textContent='Share GP';$('shareChampBtn').hidden=false;$('shareChampBtn').textContent='Share standings';
+    }
+  }else{
+    $('againBtn').textContent=G.online?(G.isHost?'Back to lobby':'Waiting for host…'):'Race again';
+    renderMetaBar([['Track',T.name],['Opponents',G.D.name+(G.online?' · Online':'')],['Distance',`${G.laps} laps`],['Conditions',wxSummary(G)]],G.bestRank,G.bestRankTime);
+    $('gpSubTitle').hidden=true;
+    $('shareResBtn').textContent='Share summary';$('shareChampBtn').hidden=true;
+  }
   $('resTitle').innerHTML=title;
   const win=r[0]&&r[0].fin;
-  $('resBody').innerHTML=r.map((c,i)=>`<tr class="${c.me?'me':''}"><td>${i+1}</td><td><i style="background:${c.spec.color}"></i>${c.name}${c.mate?'<small>team-mate</small>':''}</td><td>${c.spec.name}</td><td>${c.fin?(i&&win!=null?'+'+(c.fin-win).toFixed(2)+' s':fmt(c.fin)):'on lap '+Math.min(G.laps,c.laps+1)}</td><td class="${c===fl?'fl':''}">${fmt(c.best)}${c===fl?' fastest':''}</td><td class="pts">${CH?c.pts:''}</td></tr>`).join('');
-  setShare(CH&&CH.done?`G-Race Championship (${G.D.name}): Finished ${ord[champPos]} with ${m?(CH.pts[m.id]||0):0} pts`:`G-Race · ${T.name} (${G.laps} laps, ${G.D.name}): ${m?'Finished '+ord[pos]+(m.best!=null?' · Best lap '+fmt(m.best):''):(r[0]?r[0].name+' won':'Race finished')}`,sUrl);
+  $('resBody').innerHTML=r.map((c,i)=>`<tr class="${c.me?'me':''}"><td>${i+1}</td><td><i style="background:${esc(c.spec.color)}"></i>${esc(c.name)}${c.mate?'<small>team-mate</small>':''}</td><td>${esc(c.spec.name)}</td><td>${c.fin?(i&&win!=null?'+'+(c.fin-win).toFixed(2)+' s':fmt(c.fin)):'on lap '+Math.min(G.laps,c.laps+1)}</td><td class="${c===fl?'fl':''}">${fmt(c.best)}${c===fl?' fastest':''}</td><td class="pts">${CH?c.pts:''}</td></tr>`).join('');
+  lastGpSnap=makeGpSnap(r,T,{showPts:!!CH,round:roundNum,totalRounds});
+  wireResultShareButtons(sUrl);
   if(G.online&&NET&&NET.onFinish)NET.onFinish(r);
   show('results');audioFrame();$('againBtn').focus();
 }
+
+/* ---------- shareable image cards ---------- */
+const SHARE_W=680,SHARE_SCALE=2;
+function fitTxt(g,str,maxW){
+  const s=String(str==null?'':str);
+  if(g.measureText(s).width<=maxW)return s;
+  let lo=0,hi=s.length;
+  while(lo<hi){const mid=(lo+hi+1)>>1;if(g.measureText(s.slice(0,mid)+'…').width<=maxW)lo=mid;else hi=mid-1;}
+  return lo>0?s.slice(0,lo)+'…':'';
+}
+function drawShareBg(g,Wc,Hc){
+  g.fillStyle='#1a2029';g.fillRect(0,0,Wc,Hc);
+  const gr=g.createRadialGradient(Wc*.78,0,20,Wc*.7,80,Wc*.95);
+  gr.addColorStop(0,'rgba(58,76,102,.32)');gr.addColorStop(1,'rgba(26,32,41,0)');
+  g.fillStyle=gr;g.fillRect(0,0,Wc,Hc);
+  g.strokeStyle='#3a4757';g.lineWidth=2;g.strokeRect(1,1,Wc-2,Hc-2);
+}
+function drawShareLogo(g,x,y,sz){
+  g.save();g.translate(x,y);const k=sz/128;g.scale(k,k);
+  g.fillStyle='#141920';g.beginPath();g.roundRect(0,0,128,128,26);g.fill();
+  g.strokeStyle='#3a4757';g.lineWidth=3;g.beginPath();g.roundRect(1.5,1.5,125,125,25);g.stroke();
+  const arc=()=>{g.beginPath();g.arc(64,64,34,-Math.PI/4,0,true);g.lineTo(70,64);};
+  g.lineCap='butt';g.lineJoin='round';
+  g.strokeStyle='#eef0e6';g.lineWidth=27;arc();g.stroke();
+  g.save();g.setLineDash([8,8]);g.strokeStyle='#e5482f';g.lineWidth=27;arc();g.stroke();g.restore();
+  g.strokeStyle='#474c56';g.lineWidth=19;arc();g.stroke();
+  g.save();g.setLineDash([5,5]);g.strokeStyle='#f4c63d';g.lineWidth=2.5;arc();g.stroke();g.restore();
+  const ck=[[70,54.5],[74,58.5],[70,62.5],[74,66.5],[70,70.5]],bk=[[74,54.5],[70,58.5],[74,62.5],[70,66.5],[74,70.5]];
+  g.fillStyle='#eef0e6';for(const[cx,cy]of ck)g.fillRect(cx,cy,4,cy===70.5?3:4);
+  g.fillStyle='#17191d';for(const[cx,cy]of bk)g.fillRect(cx,cy,4,cy===70.5?3:4);
+  g.restore();
+}
+function drawShareHeader(g,Wc,badge){
+  drawShareLogo(g,26,18,40);
+  g.textAlign='left';g.textBaseline='alphabetic';
+  g.font='italic 800 32px "Saira Condensed","Arial Narrow",sans-serif';
+  const gw=g.measureText('G-').width;
+  g.fillStyle='#eef0e6';g.fillText('G-',76,49);
+  g.fillStyle='#f4c63d';g.fillText('RACE',76+gw,49);
+  // category pill
+  g.font='700 12px "Saira Condensed","Arial Narrow",sans-serif';
+  const bw=g.measureText(badge).width+20,bx=Wc-26-bw,by=24;
+  g.fillStyle='#232c38';g.beginPath();g.roundRect(bx,by,bw,26,5);g.fill();
+  g.strokeStyle='#f4c63d';g.lineWidth=1.5;g.beginPath();g.roundRect(bx,by,bw,26,5);g.stroke();
+  g.fillStyle='#f4c63d';g.textAlign='center';g.textBaseline='middle';
+  g.fillText(badge,bx+bw/2,by+13.5);
+  // kerb stripe
+  const ky=68,sw=22;
+  for(let x=0;x<Wc;x+=sw){g.fillStyle=((x/sw)&1)?'#eef0e6':'#e5482f';g.fillRect(x,ky,Math.min(sw,Wc-x),5);}
+}
+function drawShareFooter(g,Wc,Hc){
+  const fy=Hc-40;
+  g.strokeStyle='#3a4757';g.lineWidth=1.5;g.beginPath();g.moveTo(26,fy);g.lineTo(Wc-26,fy);g.stroke();
+  g.textBaseline='middle';g.font='500 12px "Saira","Segoe UI",sans-serif';
+  g.textAlign='left';g.fillStyle='#9aa7b4';g.fillText('Free top-down Formula racing in your browser',26,fy+20);
+  g.textAlign='right';g.font='700 13px "Saira","Segoe UI",sans-serif';g.fillStyle='#f4c63d';g.fillText('antodippo.com/g-race',Wc-26,fy+20);
+}
+function drawStatStrip(g,items,x,y,w,h){
+  g.fillStyle='#232c38';g.beginPath();g.roundRect(x,y,w,h,6);g.fill();
+  g.strokeStyle='#3a4757';g.lineWidth=1.5;g.beginPath();g.roundRect(x,y,w,h,6);g.stroke();
+  const cw=w/items.length;
+  items.forEach(([k,v],i)=>{
+    const px=x+i*cw;
+    if(i>0){g.strokeStyle='#3a4757';g.lineWidth=1;g.beginPath();g.moveTo(px,y+9);g.lineTo(px,y+h-9);g.stroke();}
+    g.textAlign='left';g.textBaseline='top';
+    g.font='700 10px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle='#9aa7b4';
+    g.fillText(k.toUpperCase(),px+11,y+9);
+    g.font='700 17px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle='#eef0e6';
+    g.fillText(fitTxt(g,v,cw-18),px+11,y+23);
+  });
+}
+function drawMiniTrack(g,T,x,y,w,h){
+  g.save();
+  g.fillStyle='#232c38';g.beginPath();g.roundRect(x,y,w,h,7);g.fill();
+  g.strokeStyle='#3a4757';g.lineWidth=1.5;g.beginPath();g.roundRect(x,y,w,h,7);g.stroke();
+  if(T&&T.X&&T.X.length){
+    g.save();g.beginPath();g.roundRect(x+1,y+1,w-2,h-2,6);g.clip();
+    g.fillStyle=T.th?T.th.ground:'#3d5a34';g.globalAlpha=.24;g.fillRect(x,y,w,h);g.globalAlpha=1;
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    for(let i=0;i<T.N;i++){if(T.X[i]<x0)x0=T.X[i];if(T.X[i]>x1)x1=T.X[i];if(T.Y[i]<y0)y0=T.Y[i];if(T.Y[i]>y1)y1=T.Y[i];}
+    const pad=16,tw=Math.max(10,x1-x0),th=Math.max(10,y1-y0),sc=Math.min((w-pad*2)/tw,(h-pad*2)/th);
+    const ox=x+w/2-(x0+x1)/2*sc,oy=y+h/2-(y0+y1)/2*sc;
+    g.lineJoin='round';g.lineCap='round';
+    const trace=()=>{g.beginPath();g.moveTo(ox+T.X[0]*sc,oy+T.Y[0]*sc);for(let i=1;i<T.N;i++)g.lineTo(ox+T.X[i]*sc,oy+T.Y[i]*sc);g.closePath();};
+    const rw=Math.max(4.5,T.width*sc*.95);
+    g.strokeStyle='#e9e6da';g.lineWidth=rw+2.6;trace();g.stroke();
+    g.strokeStyle='#474c56';g.lineWidth=rw;trace();g.stroke();
+    g.fillStyle='#f4c63d';g.beginPath();g.arc(ox+T.X[0]*sc,oy+T.Y[0]*sc,3.6,0,TAU);g.fill();
+    g.restore();
+  }
+  g.restore();
+}
+function mkShareCanvas(Wc,Hc){
+  const cv=document.createElement('canvas');
+  cv.width=Wc*SHARE_SCALE;cv.height=Hc*SHARE_SCALE;
+  const g=cv.getContext('2d');g.scale(SHARE_SCALE,SHARE_SCALE);
+  return{cv,g};
+}
+function drawCarSprite(g,spec,tyre,x,y,sc){
+  if(!spec)return;
+  g.save();g.translate(x,y);g.scale(sc,sc);g.rotate(-.08);
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(.8,1.5,13,5.2,0,0,TAU);g.fill();
+  drawCar(g,spec,false,tyre||'med');
+  g.restore();
+}
+function renderGpCard(snap){
+  const Wc=SHARE_W,rowH=32,tblHdr=28,nRows=snap.rows.length;
+  const tblY=206,tblH=tblHdr+nRows*rowH+8,Hc=tblY+tblH+58;
+  const{cv,g}=mkShareCanvas(Wc,Hc);
+  drawShareBg(g,Wc,Hc);
+  drawShareHeader(g,Wc,snap.quali?'QUALIFYING SUMMARY':snap.round?'CHAMPIONSHIP GP':'GRAND PRIX SUMMARY');
+  // hero
+  const mapW=142,mapH=96,mapX=Wc-26-mapW,mapY=92;
+  drawMiniTrack(g,snap.T,mapX,mapY,mapW,mapH);
+  g.textAlign='left';g.textBaseline='alphabetic';
+  g.font='italic 800 36px "Saira Condensed","Arial Narrow",sans-serif';
+  const hMax=mapX-42;
+  let hw1=g.measureText(snap.headline+' ').width;
+  g.fillStyle='#eef0e6';g.fillText(snap.headline,26,124);
+  g.fillStyle='#f4c63d';g.fillText(fitTxt(g,String(snap.accent||'').toUpperCase(),Math.max(40,hMax-hw1)),26+hw1,124);
+  drawCarSprite(g,snap.meSpec,snap.meTyre,mapX-42,110,2.2);
+  const stats=[['Track',snap.trackName],['Opponents',snap.diffName],['Distance',snap.quali?'3 laps':snap.laps+' laps'],['Conditions',snap.wx]];
+  if(snap.round&&snap.totalRounds)stats.push(['Round',`${snap.round}/${snap.totalRounds}`]);
+  drawStatStrip(g,stats,26,139,mapX-40,50);
+  // classification table
+  g.fillStyle='#232c38';g.beginPath();g.roundRect(26,tblY,Wc-52,tblH,7);g.fill();
+  g.strokeStyle='#3a4757';g.lineWidth=1.5;g.beginPath();g.roundRect(26,tblY,Wc-52,tblH,7);g.stroke();
+  const cPos=44,cDrv=82,cTeam=244,cTime=414,cBest=506,cPts=Wc-42;
+  g.font='700 11px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle='#9aa7b4';g.textBaseline='middle';
+  const hy=tblY+tblHdr/2+1;
+  g.textAlign='center';g.fillText('POS',cPos,hy);
+  g.textAlign='left';g.fillText('DRIVER',cDrv,hy);g.fillText('TEAM',cTeam,hy);
+  g.textAlign='right';g.fillText(snap.quali?'GRID':'TIME / GAP',snap.showPts?466:cTime+62,hy);
+  g.fillText('BEST LAP',snap.showPts?582:cPts,hy);
+  if(snap.showPts)g.fillText('PTS',cPts,hy);
+  g.strokeStyle='#3a4757';g.lineWidth=1.5;g.beginPath();g.moveTo(36,tblY+tblHdr);g.lineTo(Wc-36,tblY+tblHdr);g.stroke();
+  snap.rows.forEach((row,i)=>{
+    const ry=tblY+tblHdr+4+i*rowH,cy=ry+rowH/2;
+    if(row.me){g.fillStyle='#2f3b4b';g.fillRect(28,ry,Wc-56,rowH-1);g.fillStyle='#f4c63d';g.fillRect(28,ry,4,rowH-1);}
+    else if(i%2===1){g.fillStyle='rgba(255,255,255,.025)';g.fillRect(28,ry,Wc-56,rowH-1);}
+    if(i>0){g.strokeStyle='rgba(58,71,87,.55)';g.lineWidth=1;g.beginPath();g.moveTo(36,ry);g.lineTo(Wc-36,ry);g.stroke();}
+    g.textBaseline='middle';
+    g.textAlign='center';g.font='700 15px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle=row.me||row.pos===1?'#f4c63d':'#eef0e6';
+    g.fillText(String(row.pos),cPos,cy+1);
+    g.fillStyle=row.color||'#9aa7b4';g.fillRect(cDrv,cy-5,10,10);
+    if(row.alt){g.strokeStyle='#f4f4ee';g.lineWidth=2;g.strokeRect(cDrv+1,cy-4,8,8);}
+    g.textAlign='left';g.font=(row.me?'700':'600')+' 14px "Saira","Segoe UI",sans-serif';g.fillStyle=row.me?'#f4c63d':'#eef0e6';
+    const dStr=fitTxt(g,row.name,row.mate?112:142);g.fillText(dStr,cDrv+17,cy+1);
+    if(row.mate){const dw=g.measureText(dStr).width;g.font='700 9px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle='#f4c63d';g.fillText('MATE',cDrv+23+dw,cy+1);}
+    g.font='400 13px "Saira","Segoe UI",sans-serif';g.fillStyle=row.me?'#f4c63d':'#9aa7b4';
+    g.fillText(fitTxt(g,row.team,156),cTeam,cy+1);
+    g.textAlign='right';g.font='600 13px "Saira","Segoe UI",sans-serif';g.fillStyle=row.me?'#f4c63d':'#eef0e6';
+    g.fillText(row.time,snap.showPts?466:cTime+62,cy+1);
+    g.fillStyle=row.fl?'#f4c63d':(row.me?'#f4c63d':'#eef0e6');
+    const bt=row.best+(row.fl?' FL':'');
+    g.fillText(bt,snap.showPts?582:cPts,cy+1);
+    if(snap.showPts){g.font='700 14px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle=row.me?'#f4c63d':'#eef0e6';g.fillText(String(row.pts??''),cPts,cy+1);}
+  });
+  drawShareFooter(g,Wc,Hc);
+  return cv;
+}
+function renderChampCard(csnap){
+  const Wc=SHARE_W,nDrv=csnap.st.length,nTm=csnap.teams.length,nR=csnap.rounds.length;
+  const dRowH=28,dHdr=26,tRowH=26,tHdr=26;
+  const dY=204,dH=dHdr+nDrv*dRowH+8;
+  const tY=dY+dH+16,tH=tHdr+nTm*tRowH+8;
+  const Hc=tY+tH+58;
+  const{cv,g}=mkShareCanvas(Wc,Hc);
+  drawShareBg(g,Wc,Hc);
+  drawShareHeader(g,Wc,csnap.done?'CHAMPIONSHIP SUMMARY':'CHAMPIONSHIP STANDINGS');
+  g.textAlign='left';g.textBaseline='alphabetic';
+  g.font='italic 800 36px "Saira Condensed","Arial Narrow",sans-serif';
+  let h1=csnap.done?(csnap.st[0].me?'YOU ARE':'WINNER:'):`ROUND ${csnap.round} OF ${csnap.total}`;
+  let h2=csnap.done?(csnap.st[0].me?'CHAMPION!':csnap.st[0].name.toUpperCase()):'STANDINGS';
+  g.fillStyle='#eef0e6';g.fillText(h1,26,122);
+  const w1=g.measureText(h1+' ').width;
+  g.fillStyle='#f4c63d';g.fillText(fitTxt(g,h2,Wc-150-w1),26+w1,122);
+  drawCarSprite(g,csnap.meSpec,csnap.meTyre,Wc-68,108,2.5);
+  const sItems=[['Season',`${csnap.total} rounds`],['Opponents',csnap.diffName],['Distance',`${csnap.laps} laps`],['Qualifying',csnap.quali?'On':'Off']];
+  if(csnap.myPos)sItems.push(['Your finish',`${csnap.myOrd} · ${csnap.myPts} pts`]);
+  drawStatStrip(g,sItems,26,136,Wc-52,50);
+  // drivers + round matrix
+  g.fillStyle='#232c38';g.beginPath();g.roundRect(26,dY,Wc-52,dH,7);g.fill();
+  g.strokeStyle='#3a4757';g.lineWidth=1.5;g.beginPath();g.roundRect(26,dY,Wc-52,dH,7);g.stroke();
+  const cPos=44,cDrv=76,ptsX=Wc-40;
+  const maxRoundCols=Math.min(nR,10);
+  const rAreaW=Math.min(maxRoundCols*36,330),rStep=maxRoundCols?rAreaW/maxRoundCols:0,rX0=ptsX-44-rAreaW;
+  const teamW=rX0-(cDrv+130)>80?rX0-(cDrv+130):0;
+  const cTeam=cDrv+126;
+  const hy=dY+dHdr/2+1;
+  g.font='700 10.5px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle='#9aa7b4';g.textBaseline='middle';
+  g.textAlign='center';g.fillText('POS',cPos,hy);
+  g.textAlign='left';g.fillText('DRIVER',cDrv,hy);
+  if(teamW)g.fillText('TEAM',cTeam,hy);
+  g.textAlign='center';
+  const showRounds=csnap.rounds.slice(-maxRoundCols);
+  showRounds.forEach((rd,k)=>g.fillText(rd.ab,rX0+k*rStep+rStep/2,hy));
+  g.textAlign='right';g.fillText('PTS',ptsX,hy);
+  g.strokeStyle='#3a4757';g.lineWidth=1.5;g.beginPath();g.moveTo(36,dY+dHdr);g.lineTo(Wc-36,dY+dHdr);g.stroke();
+  csnap.st.forEach((row,i)=>{
+    const ry=dY+dHdr+4+i*dRowH,cy=ry+dRowH/2;
+    if(row.me){g.fillStyle='#2f3b4b';g.fillRect(28,ry,Wc-56,dRowH-1);g.fillStyle='#f4c63d';g.fillRect(28,ry,4,dRowH-1);}
+    else if(i%2===1){g.fillStyle='rgba(255,255,255,.025)';g.fillRect(28,ry,Wc-56,dRowH-1);}
+    if(i>0){g.strokeStyle='rgba(58,71,87,.5)';g.lineWidth=1;g.beginPath();g.moveTo(36,ry);g.lineTo(Wc-36,ry);g.stroke();}
+    g.textBaseline='middle';
+    g.textAlign='center';g.font='700 14px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle=row.me||row.pos===1?'#f4c63d':'#eef0e6';
+    g.fillText(String(row.pos),cPos,cy+1);
+    g.fillStyle=row.color;g.fillRect(cDrv,cy-4.5,9,9);
+    if(row.alt){g.strokeStyle='#f4f4ee';g.lineWidth=1.8;g.strokeRect(cDrv+1,cy-3.5,7,7);}
+    g.textAlign='left';g.font=(row.me?'700':'600')+' 13px "Saira","Segoe UI",sans-serif';g.fillStyle=row.me?'#f4c63d':'#eef0e6';
+    g.fillText(fitTxt(g,row.name,104),cDrv+15,cy+1);
+    if(teamW){g.font='400 11.5px "Saira","Segoe UI",sans-serif';g.fillStyle=row.me?'#f4c63d':'#9aa7b4';g.fillText(fitTxt(g,row.team,teamW-8),cTeam,cy+1);}
+    g.textAlign='center';
+    showRounds.forEach((rd,k)=>{
+      const rx=rX0+k*rStep+rStep/2;
+      if(!rd.done){g.font='400 12px "Saira","Segoe UI",sans-serif';g.fillStyle='#536274';g.fillText('·',rx,cy+1);return;}
+      const q=rd.res.pos[row.id],isFl=rd.res.fl===row.id;
+      g.font=(q<=3?'700':'500')+' 12.5px "Saira","Segoe UI",sans-serif';
+      g.fillStyle=q===1?'#f4c63d':q<=3?'#eef0e6':q>8?'#7f8e9d':'#c7d0d9';
+      g.fillText(String(q),rx-(isFl?3:0),cy+1);
+      if(isFl){g.fillStyle='#58c46a';g.beginPath();g.arc(rx+8,cy-4,2.8,0,TAU);g.fill();}
+    });
+    g.textAlign='right';g.font='700 14.5px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle=row.me?'#f4c63d':'#eef0e6';
+    g.fillText(String(row.pts),ptsX,cy+1);
+  });
+  // constructors table
+  g.fillStyle='#232c38';g.beginPath();g.roundRect(26,tY,Wc-52,tH,7);g.fill();
+  g.strokeStyle='#3a4757';g.lineWidth=1.5;g.beginPath();g.roundRect(26,tY,Wc-52,tH,7);g.stroke();
+  const thy=tY+tHdr/2+1;
+  g.font='700 10.5px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle='#9aa7b4';g.textBaseline='middle';
+  g.textAlign='center';g.fillText('POS',cPos,thy);
+  g.textAlign='left';g.fillText('CONSTRUCTOR / TEAM',cDrv,thy);g.fillText('DRIVERS',326,thy);
+  g.textAlign='right';g.fillText('PTS',ptsX,thy);
+  g.strokeStyle='#3a4757';g.lineWidth=1.5;g.beginPath();g.moveTo(36,tY+tHdr);g.lineTo(Wc-36,tY+tHdr);g.stroke();
+  csnap.teams.forEach((tm,i)=>{
+    const ry=tY+tHdr+4+i*tRowH,cy=ry+tRowH/2;
+    if(tm.me){g.fillStyle='#2f3b4b';g.fillRect(28,ry,Wc-56,tRowH-1);g.fillStyle='#f4c63d';g.fillRect(28,ry,4,tRowH-1);}
+    else if(i%2===1){g.fillStyle='rgba(255,255,255,.025)';g.fillRect(28,ry,Wc-56,tRowH-1);}
+    if(i>0){g.strokeStyle='rgba(58,71,87,.5)';g.lineWidth=1;g.beginPath();g.moveTo(36,ry);g.lineTo(Wc-36,ry);g.stroke();}
+    g.textAlign='center';g.font='700 14px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle=tm.me||tm.pos===1?'#f4c63d':'#eef0e6';
+    g.fillText(String(tm.pos),cPos,cy+1);
+    g.fillStyle=tm.color;g.fillRect(cDrv,cy-5,10,10);
+    g.textAlign='left';g.font=(tm.me?'700':'600')+' 13px "Saira","Segoe UI",sans-serif';g.fillStyle=tm.me?'#f4c63d':'#eef0e6';
+    g.fillText(fitTxt(g,tm.name,220),cDrv+16,cy+1);
+    g.font='400 12.5px "Saira","Segoe UI",sans-serif';g.fillStyle=tm.me?'#f4c63d':'#9aa7b4';
+    g.fillText(fitTxt(g,tm.drivers,210),326,cy+1);
+    g.textAlign='right';g.font='700 14.5px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle=tm.me?'#f4c63d':'#eef0e6';
+    g.fillText(String(tm.pts),ptsX,cy+1);
+  });
+  drawShareFooter(g,Wc,Hc);
+  return cv;
+}
+function renderLapsCard(lsnap){
+  const Wc=SHARE_W,rowH=32,tblHdr=28,nRows=lsnap.rows.length;
+  const tblY=204,tblH=tblHdr+nRows*rowH+8,Hc=tblY+tblH+58;
+  const{cv,g}=mkShareCanvas(Wc,Hc);
+  drawShareBg(g,Wc,Hc);
+  drawShareHeader(g,Wc,'FASTEST LAPS');
+  if(lsnap.mode==='track'){
+    const mapW=142,mapH=94,mapX=Wc-26-mapW,mapY=92;
+    drawMiniTrack(g,lsnap.T,mapX,mapY,mapW,mapH);
+    g.textAlign='left';g.textBaseline='alphabetic';
+    g.font='italic 800 36px "Saira Condensed","Arial Narrow",sans-serif';
+    g.fillStyle='#eef0e6';g.fillText(fitTxt(g,lsnap.T.name.toUpperCase(),mapX-42),26,122);
+    const rec=lsnap.rows[0]?fmt(lsnap.rows[0].t):'–';
+    drawStatStrip(g,[['Record',rec],['Length',lsnap.T.km?lsnap.T.km+' km':'Custom'],['Top laps',String(lsnap.rows.length)],['Track grip',Math.round(lsnap.T.grip*100)+'%']],26,136,mapX-40,50);
+    g.fillStyle='#232c38';g.beginPath();g.roundRect(26,tblY,Wc-52,tblH,7);g.fill();
+    g.strokeStyle='#3a4757';g.lineWidth=1.5;g.beginPath();g.roundRect(26,tblY,Wc-52,tblH,7);g.stroke();
+    const hy=tblY+tblHdr/2+1;
+    g.font='700 10.5px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle='#9aa7b4';g.textBaseline='middle';
+    g.textAlign='center';g.fillText('#',42,hy);
+    g.textAlign='left';g.fillText('TIME',62,hy);g.fillText('GAP',122,hy);g.fillText('TEAM',184,hy);g.fillText('TYRES',330,hy);g.fillText('TRACK',402,hy);g.fillText('SESSION',454,hy);
+    g.textAlign='right';g.fillText('DATE',Wc-38,hy);
+    g.strokeStyle='#3a4757';g.lineWidth=1.5;g.beginPath();g.moveTo(36,tblY+tblHdr);g.lineTo(Wc-36,tblY+tblHdr);g.stroke();
+    lsnap.rows.forEach((e,i)=>{
+      const ry=tblY+tblHdr+4+i*rowH,cy=ry+rowH/2,ty=e.tyre&&TYRES[e.tyre]?TYRES[e.tyre]:null;
+      if(i===0){g.fillStyle='#2f3b4b';g.fillRect(28,ry,Wc-56,rowH-1);g.fillStyle='#f4c63d';g.fillRect(28,ry,4,rowH-1);}
+      else if(i%2===1){g.fillStyle='rgba(255,255,255,.025)';g.fillRect(28,ry,Wc-56,rowH-1);}
+      if(i>0){g.strokeStyle='rgba(58,71,87,.5)';g.lineWidth=1;g.beginPath();g.moveTo(36,ry);g.lineTo(Wc-36,ry);g.stroke();}
+      g.textBaseline='middle';
+      g.textAlign='center';g.font='700 14.5px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle=i===0?'#f4c63d':'#eef0e6';
+      g.fillText(String(i+1),42,cy+1);
+      g.textAlign='left';g.font='700 13.5px "Saira","Segoe UI",sans-serif';g.fillStyle=i===0?'#f4c63d':'#eef0e6';
+      g.fillText(fmt(e.t),62,cy+1);
+      g.font='400 12px "Saira","Segoe UI",sans-serif';g.fillStyle='#9aa7b4';
+      g.fillText(i===0?'–':'+'+(e.t-lsnap.rows[0].t).toFixed(2)+'s',122,cy+1);
+      if(e.team){g.fillStyle=e.color||'#9aa7b4';g.fillRect(184,cy-4.5,9,9);g.fillStyle=i===0?'#f4c63d':'#eef0e6';g.font='500 12.5px "Saira","Segoe UI",sans-serif';g.fillText(fitTxt(g,e.team,126),198,cy+1);}
+      else{g.fillStyle='#9aa7b4';g.fillText('–',184,cy+1);}
+      if(ty){g.fillStyle=ty.color;g.beginPath();g.arc(334,cy,4,0,TAU);g.fill();g.fillStyle='#eef0e6';g.font='400 12px "Saira","Segoe UI",sans-serif';g.fillText(ty.name,343,cy+1);}
+      else{g.fillStyle='#9aa7b4';g.fillText('–',330,cy+1);}
+      g.fillStyle='#eef0e6';g.font='400 12px "Saira","Segoe UI",sans-serif';g.fillText(e.wx||'–',402,cy+1);
+      g.fillStyle='#9aa7b4';g.font='400 11.5px "Saira","Segoe UI",sans-serif';g.fillText(fitTxt(g,lapSessionLbl(e),108),454,cy+1);
+      g.textAlign='right';g.fillStyle='#9aa7b4';g.font='400 11.5px "Saira","Segoe UI",sans-serif';g.fillText(fmtDate(e.ts),Wc-38,cy+1);
+    });
+  }else{
+    g.textAlign='left';g.textBaseline='alphabetic';
+    g.font='italic 800 36px "Saira Condensed","Arial Narrow",sans-serif';
+    g.fillStyle='#eef0e6';g.fillText('CIRCUIT ',26,122);
+    const cw=g.measureText('CIRCUIT ').width;
+    g.fillStyle='#f4c63d';g.fillText('LAP RECORDS',26+cw,122);
+    drawStatStrip(g,[['Circuits',String(lsnap.rows.length)],['Recorded',`${lsnap.setCount} of ${lsnap.rows.length}`],['Fastest overall',lsnap.bestRow?`${lsnap.bestRow.T.name} · ${fmt(lsnap.bestRow.top.t)}`:'–']],26,136,Wc-52,50);
+    g.fillStyle='#232c38';g.beginPath();g.roundRect(26,tblY,Wc-52,tblH,7);g.fill();
+    g.strokeStyle='#3a4757';g.lineWidth=1.5;g.beginPath();g.roundRect(26,tblY,Wc-52,tblH,7);g.stroke();
+    const hy=tblY+tblHdr/2+1;
+    g.font='700 10.5px "Saira Condensed","Arial Narrow",sans-serif';g.fillStyle='#9aa7b4';g.textBaseline='middle';
+    g.textAlign='left';g.fillText('CIRCUIT',42,hy);g.fillText('LENGTH',148,hy);g.fillText('RECORD',216,hy);g.fillText('TEAM',286,hy);g.fillText('TYRES',432,hy);g.fillText('TRACK',500,hy);
+    g.textAlign='right';g.fillText('SESSION',Wc-38,hy);
+    g.strokeStyle='#3a4757';g.lineWidth=1.5;g.beginPath();g.moveTo(36,tblY+tblHdr);g.lineTo(Wc-36,tblY+tblHdr);g.stroke();
+    lsnap.rows.forEach((r,i)=>{
+      const ry=tblY+tblHdr+4+i*rowH,cy=ry+rowH/2,e=r.top,ty=e&&e.tyre&&TYRES[e.tyre]?TYRES[e.tyre]:null;
+      if(i%2===1){g.fillStyle='rgba(255,255,255,.025)';g.fillRect(28,ry,Wc-56,rowH-1);}
+      if(i>0){g.strokeStyle='rgba(58,71,87,.5)';g.lineWidth=1;g.beginPath();g.moveTo(36,ry);g.lineTo(Wc-36,ry);g.stroke();}
+      g.textBaseline='middle';g.textAlign='left';
+      g.font='700 13.5px "Saira","Segoe UI",sans-serif';g.fillStyle='#eef0e6';
+      g.fillText(fitTxt(g,r.T.name,98),42,cy+1);
+      g.font='400 12px "Saira","Segoe UI",sans-serif';g.fillStyle='#9aa7b4';
+      g.fillText(r.T.km?r.T.km+' km':'Custom',148,cy+1);
+      g.font='700 13.5px "Saira","Segoe UI",sans-serif';g.fillStyle=e?'#f4c63d':'#536274';
+      g.fillText(e?fmt(e.t):'–',216,cy+1);
+      if(e&&e.team){g.fillStyle=e.color||'#9aa7b4';g.fillRect(286,cy-4.5,9,9);g.fillStyle='#eef0e6';g.font='500 12.5px "Saira","Segoe UI",sans-serif';g.fillText(fitTxt(g,e.team,126),300,cy+1);}
+      else{g.fillStyle='#536274';g.font='400 12.5px "Saira","Segoe UI",sans-serif';g.fillText('–',286,cy+1);}
+      if(ty){g.fillStyle=ty.color;g.beginPath();g.arc(436,cy,4,0,TAU);g.fill();g.fillStyle='#eef0e6';g.font='400 12px "Saira","Segoe UI",sans-serif';g.fillText(ty.name,445,cy+1);}
+      else{g.fillStyle='#536274';g.fillText('–',432,cy+1);}
+      g.fillStyle=e&&e.wx?'#eef0e6':'#536274';g.font='400 12px "Saira","Segoe UI",sans-serif';g.fillText(e&&e.wx?e.wx:'–',500,cy+1);
+      g.textAlign='right';g.fillStyle=e?'#9aa7b4':'#536274';g.font='400 11.5px "Saira","Segoe UI",sans-serif';g.fillText(e?fitTxt(g,lapSessionLbl(e),96):'–',Wc-38,cy+1);
+    });
+  }
+  drawShareFooter(g,Wc,Hc);
+  return cv;
+}
+
+/* ---------- share modal controller ---------- */
+let shareState={modes:[],activeId:'',blob:null,file:null,objUrl:null,seq:0};
+function revokeShareUrl(){if(shareState.objUrl){try{URL.revokeObjectURL(shareState.objUrl);}catch(_){}shareState.objUrl=null;}}
+function closeShareModal(){
+  $('shareModal').hidden=true;
+  revokeShareUrl();
+  shareState.blob=null;shareState.file=null;
+  $('shareImg').removeAttribute('src');
+  $('shareModalMsg').hidden=true;
+}
+function setShareModalMsg(txt){$('shareModalMsg').textContent=txt;$('shareModalMsg').hidden=!txt;}
+function copyPlainText(full,onOk){
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=full;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(_){}ta.remove();onOk();};
+  try{navigator.clipboard.writeText(full).then(onOk,fb);}catch(_){fb();}
+}
+async function renderShareMode(id){
+  const mode=shareState.modes.find(m=>m.id===id)||shareState.modes[0];if(!mode)return;
+  shareState.activeId=mode.id;
+  const mySeq=++shareState.seq;
+  $('shareTitle').textContent=mode.title||'Share summary';
+  press($('shareKindSeg'),shareState.modes.indexOf(mode));
+  setShareModalMsg('');
+  try{await Promise.race([document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,400))]);}catch(_){}
+  if(mySeq!==shareState.seq||$('shareModal').hidden)return;
+  const canvas=mode.render();
+  const blob=await new Promise(res=>{try{canvas.toBlob(b=>res(b),'image/png');}catch(_){res(null);}});
+  if(mySeq!==shareState.seq||$('shareModal').hidden)return;
+  revokeShareUrl();
+  let file=null,srcUrl='';
+  if(blob){
+    shareState.blob=blob;
+    try{file=new File([blob],mode.filename,{type:'image/png'});}catch(_){}
+    shareState.file=file;
+    shareState.objUrl=URL.createObjectURL(blob);
+    srcUrl=shareState.objUrl;
+  }else{
+    shareState.blob=null;shareState.file=null;
+    srcUrl=canvas.toDataURL('image/png');
+  }
+  $('shareImg').src=srcUrl;
+  let canNative=false;
+  try{canNative=!!(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));}catch(_){}
+  $('shareNativeBtn').hidden=!canNative;
+  $('shareCopyImgBtn').hidden=!(blob&&typeof ClipboardItem!=='undefined'&&navigator.clipboard&&navigator.clipboard.write);
+  $('shareDlBtn').onclick=()=>{
+    const a=document.createElement('a');
+    a.href=shareState.objUrl||srcUrl;a.download=mode.filename||'g-race-summary.png';
+    document.body.appendChild(a);a.click();a.remove();
+    setShareModalMsg('PNG image downloaded.');
+  };
+  $('shareNativeBtn').onclick=()=>{
+    if(!shareState.file||!navigator.share)return;
+    navigator.share({files:[shareState.file],title:mode.title||'G-Race',text:mode.text+(mode.url?' — '+mode.url:'')}).catch(()=>{});
+  };
+  $('shareCopyImgBtn').onclick=()=>{
+    if(!shareState.blob)return;
+    navigator.clipboard.write([new ClipboardItem({'image/png':shareState.blob})]).then(
+      ()=>setShareModalMsg('Image copied! Paste it into any chat or social app.'),
+      ()=>setShareModalMsg('Could not copy image directly — use Download PNG instead.')
+    );
+  };
+  $('shareCopyTxtBtn').onclick=()=>{
+    copyPlainText(mode.text+(mode.url?' — '+mode.url:''),()=>setShareModalMsg('Text & link copied to clipboard.'));
+  };
+}
+function openShareModal(opts){
+  const modes=(opts&&opts.modes)||[];if(!modes.length)return;
+  shareState.modes=modes;
+  const seg=$('shareKindSeg');seg.textContent='';
+  seg.hidden=modes.length<2;
+  modes.forEach(m=>{
+    const b=document.createElement('button');
+    b.type='button';b.textContent=m.label;
+    b.onclick=()=>renderShareMode(m.id);
+    seg.appendChild(b);
+  });
+  $('shareModal').hidden=false;
+  renderShareMode(opts.activeId||modes[0].id);
+  $('shareDlBtn').focus();
+}
+function openLapsShare(viewId){
+  const baseUrl=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://antodippo.com/g-race/';
+  if(viewId==='all'){
+    const rows=BUILT.map(T=>{const l=getTrackLaps(T.id);return{T,top:l[0]||null,count:l.length};});
+    const setRows=rows.filter(r=>r.top);
+    if(!setRows.length)return;
+    const bestRow=[...setRows].sort((a,b)=>a.top.t-b.top.t)[0];
+    openShareModal({
+      title:'Share lap records',
+      modes:[{
+        id:'all-laps',label:'All circuits',title:'G-Race Circuit Lap Records',
+        filename:'g-race-fastest-laps-all.png',
+        text:`G-Race personal lap records (${setRows.length}/${rows.length} circuits) · Fastest: ${bestRow.T.name} ${fmt(bestRow.top.t)}`,
+        url:baseUrl,
+        render:()=>renderLapsCard({mode:'all',rows,setCount:setRows.length,bestRow})
+      }],
+      activeId:'all-laps'
+    });
+    return;
+  }
+  const T=BUILT.find(t=>t.id===viewId)||BUILT[sel.track]||BUILT[0];
+  const rows=getTrackLaps(T.id);
+  if(!rows.length)return;
+  const url=T.custom?shareUrl('track',encUrl({name:T.name,width:T.width,theme:T.theme,grip:T.grip,wear:T.wear,rain:T.rain??0,pit:T.pit,pts:T.pts})):shareUrl('circuit',T.id);
+  openShareModal({
+    title:`Share ${T.name} fastest laps`,
+    modes:[{
+      id:'track-laps',label:T.name,title:`G-Race · ${T.name} Fastest Laps`,
+      filename:`g-race-fastest-laps-${T.id}.png`,
+      text:`G-Race · ${T.name} personal record: ${fmt(rows[0].t)}${rows[0].team?' ('+rows[0].team+')':''}`,
+      url,
+      render:()=>renderLapsCard({mode:'track',T,rows})
+    }],
+    activeId:'track-laps'
+  });
+}
+$('shareCloseBtn').onclick=closeShareModal;
+$('shareModal').addEventListener('click',e=>{if(e.target===$('shareModal'))closeShareModal();});
+addEventListener('keydown',e=>{
+  if(!$('shareModal').hidden&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeShareModal();}
+},true);
 
 /* ---------- drawing ---------- */
 let view={cw:VW,ch:VH,dpr:1,s:1,ox:0,oy:0,sx:0,sy:0,sw:VW,sh:VH,vx0:0,vy0:0,vw:W,vh:H};
@@ -2746,11 +3499,12 @@ function initSimNet(opts){
         for(const row of msg.order){const c=G.cars.find(x=>x.id===row.id);if(c){if(row.fin!=null)c.fin=row.fin;if(row.best!=null)c.best=row.best;if(row.laps!=null)c.laps=row.laps;if(row.stops!=null)c.stops=row.stops;}}
         const rows=msg.order.map(x=>G.cars.find(c=>c.id===x.id)).filter(Boolean);
         if(rows.length){
-          const ord=['','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'];
           const m=G.me,pos=m?rows.indexOf(m)+1:0;
-          $('resTitle').innerHTML=m?(pos===1?'You win ':'You finish ')+`<span>${pos===1?G.T.name:ord[pos]}</span>`:`${rows[0].name} wins <span>${G.T.name}</span>`;
+          $('resTitle').innerHTML=m?(pos===1?'You win ':'You finish ')+`<span>${esc(pos===1?G.T.name:ORD[pos])}</span>`:`${esc(rows[0].name)} wins <span>${esc(G.T.name)}</span>`;
           let fl=null;for(const c of G.cars)if(c.best!=null&&(!fl||c.best<fl.best))fl=c;
-          const win=rows[0].fin;$('resBody').innerHTML=rows.map((c,i)=>`<tr class="${c.me?'me':''}"><td>${i+1}</td><td><i style="background:${c.spec.color}"></i>${c.name}${c.mate?'<small>team-mate</small>':''}</td><td>${c.spec.name}</td><td>${c.fin?(i&&win!=null?'+'+(c.fin-win).toFixed(2)+' s':fmt(c.fin)):'on lap '+Math.min(G.laps,c.laps+1)}</td><td class="${c===fl?'fl':''}">${fmt(c.best)}${c===fl?' fastest':''}</td><td class="pts"></td></tr>`).join('');
+          const win=rows[0].fin;$('resBody').innerHTML=rows.map((c,i)=>`<tr class="${c.me?'me':''}"><td>${i+1}</td><td><i style="background:${esc(c.spec.color)}"></i>${esc(c.name)}${c.mate?'<small>team-mate</small>':''}</td><td>${esc(c.spec.name)}</td><td>${c.fin?(i&&win!=null?'+'+(c.fin-win).toFixed(2)+' s':fmt(c.fin)):'on lap '+Math.min(G.laps,c.laps+1)}</td><td class="${c===fl?'fl':''}">${fmt(c.best)}${c===fl?' fastest':''}</td><td class="pts"></td></tr>`).join('');
+          lastGpSnap=makeGpSnap(rows,G.T,{showPts:false,round:0,totalRounds:0});
+          wireResultShareButtons(lastShareUrl);
         }
       }
       return;
@@ -2867,7 +3621,7 @@ buildGarage();
 applyHash();
 addEventListener('hashchange',()=>{if($('race').hidden)applyHash();});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-window.__kgp={DIFFS,TYRES,FACTORY,CARS,BUILT:()=>BUILT,g:()=>G,ed:()=>ED,edOpen,OVAL,edRefresh,customs:()=>customs,start:startRace,sel,choosePitTyre,pickLivePitTyre,audio:()=>A,mob:()=>mob,setCtrl:selectCtrlMode,setAutoGas,renderPad,tiltDebug:updateTiltFromUp,mp:()=>NET,netSummary:()=>NET?NET.summary():null,step:(n)=>{for(let i=0;i<n&&G.state!=='done'&&!G.pitPick;i++)step(1/120)},auto:v=>{autopilot=v},keys,state:()=>({t:G.t,state:G.state,online:G.online,livePit:G.livePit,pitPick:G.pitPick,pitStrip:G.pitStrip,pitMode:G.pitMode,firstFin:G.firstFin,wet:G.wet,rv:G.rv,wind:G.wind&&G.wind.s,rain:G.rain,quali:G.quali,cars:G.cars.map(c=>({id:c.id,name:c.name,n:c.name+(c.me?c.spec.id:''),me:c.me,human:c.human,owned:c.owned,x:c.x,y:c.y,laps:c.laps,best:c.best,fin:c.fin,prog:c.prog,dmg:c.dmg,tyre:c.tyre,tyreType:c.tyreType,pitTyre:c.pitTyre,pitOrigTyre:c.pitOrigTyre,pitOrigWear:c.pitOrigWear,tyreDone:c.tyreDone,lock:c.lock,svc:c.svc,tyreSvc:c.tyreSvc,fuel:c.fuel,stops:c.stops,cuts:c.cuts,wt:c.tyreType==='wet'}))}),draw:()=>draw(),hud:updateHud};
+window.__kgp={DIFFS,TYRES,FACTORY,CARS,BUILT:()=>BUILT,g:()=>G,ch:()=>CH,setCH:v=>{CH=v;},ed:()=>ED,edOpen,OVAL,edRefresh,customs:()=>customs,start:startRace,finish,sel,choosePitTyre,pickLivePitTyre,getTrackLaps,recordFastestLap,renderLapsPanel,openShareModal,closeShareModal,openLapsShare,audio:()=>A,mob:()=>mob,setCtrl:selectCtrlMode,setAutoGas,renderPad,tiltDebug:updateTiltFromUp,mp:()=>NET,netSummary:()=>NET?NET.summary():null,step:(n)=>{for(let i=0;i<n&&G.state!=='done'&&!G.pitPick;i++)step(1/120)},auto:v=>{autopilot=v},keys,state:()=>({t:G.t,state:G.state,online:G.online,livePit:G.livePit,pitPick:G.pitPick,pitStrip:G.pitStrip,pitMode:G.pitMode,firstFin:G.firstFin,wet:G.wet,rv:G.rv,wind:G.wind&&G.wind.s,rain:G.rain,quali:G.quali,cars:G.cars.map(c=>({id:c.id,name:c.name,n:c.name+(c.me?c.spec.id:''),me:c.me,human:c.human,owned:c.owned,x:c.x,y:c.y,laps:c.laps,best:c.best,fin:c.fin,prog:c.prog,dmg:c.dmg,tyre:c.tyre,tyreType:c.tyreType,pitTyre:c.pitTyre,pitOrigTyre:c.pitOrigTyre,pitOrigWear:c.pitOrigWear,tyreDone:c.tyreDone,lock:c.lock,svc:c.svc,tyreSvc:c.tyreSvc,fuel:c.fuel,stops:c.stops,cuts:c.cuts,wt:c.tyreType==='wet'}))}),draw:()=>draw(),hud:updateHud};
 })();
 </script>
 
