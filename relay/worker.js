@@ -10,10 +10,15 @@ const SEATS = [
   'arden0', 'arden1',
 ];
 const HOST_ONLY = new Set(['lobby', 'race_init', 'go', 'sync_race', 'result', 'back_to_lobby']);
+const RELAY_ALLOWED = new Set(['ping', 'pong', 'tyre', 'state', 'lap', ...HOST_ONLY]);
 const MAX_DRIVERS = 10;
 const MAX_SPECS = 10;
 const MAX_MSG_BYTES = 16384;
-const MAX_MSG_PER_SEC = 60;
+const BUCKET_RATE = 60;
+const BUCKET_BURST = 180;
+const HARD_LIMIT_PER_SEC = 300;
+const SILENT_MS = 45 * 1000;
+const EMPTY_RACE_GRACE_MS = 15 * 1000;
 const IDLE_MS = 10 * 60 * 1000;
 const MAX_MS = 3 * 60 * 60 * 1000;
 const encoder = new TextEncoder();
@@ -125,6 +130,8 @@ export class RaceRoom extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.rates = new Map();
+    this.lastSeen = new Map();
+    this.lastEvictCheck = 0;
     this.lastAlarmTouch = 0;
     this.lastHostId = null;
     this.ctx.setWebSocketAutoResponse(
@@ -153,15 +160,105 @@ export class RaceRoom extends DurableObject {
     return [...drivers, ...specs];
   }
 
+  getWsLastSeen(ws, att) {
+    let ts = Math.max(
+      (att && att.lastSeenAt) || (att && att.joinedAt) || 0,
+      this.lastSeen.get(ws) || 0
+    );
+    if (typeof this.ctx.getWebSocketAutoResponseTimestamp === 'function') {
+      try {
+        const autoTs = this.ctx.getWebSocketAutoResponseTimestamp(ws);
+        if (autoTs) {
+          const ms = autoTs instanceof Date ? autoTs.getTime() : Number(autoTs);
+          if (Number.isFinite(ms) && ms > ts) ts = ms;
+        }
+      } catch (_) {}
+    }
+    return ts;
+  }
+
+  nextAlarmTime(meta, lastSeen) {
+    let nextAt = Math.min(meta.createdAt + MAX_MS, lastSeen + IDLE_MS);
+    if (meta.inRace && meta.emptyDriversAt) {
+      nextAt = Math.min(nextAt, meta.emptyDriversAt + EMPTY_RACE_GRACE_MS);
+    }
+    return nextAt;
+  }
+
   async touchActivity(meta, now, forceAlarm = false) {
     if (!meta) return;
-    meta.lastActiveAt = now;
+    meta.lastActiveAt = Math.max(meta.lastActiveAt || 0, now);
     if (forceAlarm || now - this.lastAlarmTouch >= 60000) {
       this.lastAlarmTouch = now;
       await this.ctx.storage.put('meta', meta);
-      const nextAt = Math.min(meta.createdAt + MAX_MS, now + IDLE_MS);
-      await this.ctx.storage.setAlarm(nextAt);
+      await this.ctx.storage.setAlarm(this.nextAlarmTime(meta, meta.lastActiveAt));
     }
+  }
+
+  async syncEmptyRaceTimer(meta, sorted, now) {
+    if (!meta || !meta.inRace) return;
+    const hasDriver = sorted.some(([, a]) => a.role === 'driver');
+    if (hasDriver && meta.emptyDriversAt) {
+      meta.emptyDriversAt = null;
+      await this.ctx.storage.put('meta', meta);
+      await this.ctx.storage.setAlarm(this.nextAlarmTime(meta, Math.max(meta.lastActiveAt || 0, now)));
+    } else if (!hasDriver && !meta.emptyDriversAt) {
+      meta.emptyDriversAt = now;
+      meta.lastActiveAt = Math.max(meta.lastActiveAt || 0, now);
+      await this.ctx.storage.put('meta', meta);
+      await this.ctx.storage.setAlarm(this.nextAlarmTime(meta, meta.lastActiveAt));
+    }
+  }
+
+  promoteSpectatorsToDrivers(sorted) {
+    const taken = new Set(
+      sorted.filter(([, a]) => a.role === 'driver' && a.seatId).map(([, a]) => a.seatId)
+    );
+    for (const [sWs, sAtt] of sorted) {
+      if (sAtt.role !== 'driver' && taken.size < MAX_DRIVERS) {
+        const free = SEATS.find(s => !taken.has(s));
+        if (free) {
+          sAtt.role = 'driver';
+          sAtt.seatId = free;
+          taken.add(free);
+          sWs.serializeAttachment(sAtt);
+        }
+      }
+    }
+  }
+
+  async closeAndDrop(ws, meta, code, reason) {
+    this.rates.delete(ws);
+    this.lastSeen.delete(ws);
+    try { ws.serializeAttachment(null); } catch (_) {}
+    try { ws.close(code, reason); } catch (_) {}
+    const { sorted } = this.broadcastRoster(meta, ws);
+    if (meta) {
+      await this.syncEmptyRaceTimer(meta, sorted, Date.now());
+      if (sorted.length === 0) {
+        await this.touchActivity(meta, Date.now(), true);
+      }
+    }
+  }
+
+  async evictSilentSockets(meta, now) {
+    const entries = this.getSocketEntries();
+    let evicted = false;
+    for (const [ws, att] of entries) {
+      const seen = this.getWsLastSeen(ws, att);
+      if (seen > 0 && now - seen > SILENT_MS) {
+        evicted = true;
+        this.rates.delete(ws);
+        this.lastSeen.delete(ws);
+        try { ws.serializeAttachment(null); } catch (_) {}
+        try { ws.close(4408, 'silent'); } catch (_) {}
+      }
+    }
+    if (evicted) {
+      const { sorted } = this.broadcastRoster(meta);
+      if (meta) await this.syncEmptyRaceTimer(meta, sorted, now);
+    }
+    return evicted;
   }
 
   broadcastRoster(meta, excludeWs = null, includeEntry = null) {
@@ -194,6 +291,9 @@ export class RaceRoom extends DurableObject {
   async fetch(request) {
     const url = new URL(request.url);
     const mode = url.searchParams.get('mode') || 'join';
+    if (mode !== 'create' && mode !== 'join' && mode !== 'reconnect') {
+      return wsReject(4400, 'bad_mode');
+    }
     const nick = cleanNick(url.searchParams.get('nick'));
     const reqSeat = url.searchParams.get('seat') || '';
     const rawTok = cleanToken(url.searchParams.get('token'));
@@ -201,11 +301,23 @@ export class RaceRoom extends DurableObject {
     const now = Date.now();
 
     let meta = await this.ctx.storage.get('meta');
-    const existing = this.getSocketEntries();
-
-    if (mode === 'join' && !meta) {
+    if (mode !== 'create' && !meta) {
       console.log(JSON.stringify({ event: 'join_rejected', reason: 'not_found' }));
       return wsReject(4404, 'not_found');
+    }
+
+    let existing = this.getSocketEntries();
+    if (meta) {
+      // Clear stale empty race after grace period before assigning roles
+      const hasAnyDriver = existing.some(([, a]) => a.role === 'driver');
+      if (meta.inRace && !hasAnyDriver && meta.emptyDriversAt && now - meta.emptyDriversAt >= EMPTY_RACE_GRACE_MS) {
+        meta.inRace = false;
+        meta.raceSeats = null;
+        meta.emptyDriversAt = null;
+        this.promoteSpectatorsToDrivers(this.sortPeers(existing));
+        await this.ctx.storage.put('meta', meta);
+        existing = this.getSocketEntries();
+      }
     }
 
     if (mode === 'create' && meta && existing.length > 0) {
@@ -216,7 +328,7 @@ export class RaceRoom extends DurableObject {
     }
 
     if (!meta) {
-      meta = { createdAt: now, lastActiveAt: now, inRace: false, raceSeats: null };
+      meta = { createdAt: now, lastActiveAt: now, inRace: false, raceSeats: null, emptyDriversAt: null };
       await this.ctx.storage.put('meta', meta);
       console.log(JSON.stringify({ event: 'room_opened' }));
     }
@@ -230,9 +342,9 @@ export class RaceRoom extends DurableObject {
         prevJoinedAt = oldAtt.joinedAt;
         prevSeat = oldAtt.seatId;
         this.rates.delete(oldWs);
-        try {
-          oldWs.close(4401, 'replaced');
-        } catch (_) {}
+        this.lastSeen.delete(oldWs);
+        try { oldWs.serializeAttachment(null); } catch (_) {}
+        try { oldWs.close(4401, 'replaced'); } catch (_) {}
       } else {
         active.push([oldWs, oldAtt]);
       }
@@ -295,43 +407,65 @@ export class RaceRoom extends DurableObject {
       seatId,
       role,
       joinedAt: prevJoinedAt || now,
+      lastSeenAt: now,
     };
 
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(att);
-    await this.touchActivity(meta, now, true);
+    this.lastSeen.set(server, now);
 
-    const { hostId } = this.broadcastRoster(meta, null, null);
+    // Send welcome before roster so the client always knows its new id/hostId first
+    const preSorted = this.sortPeers(this.getSocketEntries());
+    const preHostId = preSorted.length ? preSorted[0][1].id : id;
     try {
       server.send(JSON.stringify({
         t: 'welcome',
         id,
         role,
         seatId,
-        hostId,
+        hostId: preHostId,
         inRace: !!meta.inRace,
         proto: PROTO,
       }));
     } catch (_) {}
 
+    await this.touchActivity(meta, now, true);
+    const { sorted } = this.broadcastRoster(meta);
+    await this.syncEmptyRaceTimer(meta, sorted, now);
+
     return new Response(null, { status: 101, webSocket: client });
   }
 
   async webSocketMessage(ws, raw) {
-    if (typeof raw !== 'string') return;
-    if (encoder.encode(raw).byteLength > MAX_MSG_BYTES) return;
-
     const now = Date.now();
+    this.lastSeen.set(ws, now);
+
     const sec = (now / 1000) | 0;
     let rt = this.rates.get(ws);
-    if (!rt || rt.sec !== sec) {
-      rt = { sec, n: 0 };
+    if (!rt) {
+      rt = { tokens: BUCKET_BURST, last: now, sec, secCount: 0 };
       this.rates.set(ws, rt);
     }
-    if (++rt.n > MAX_MSG_PER_SEC) {
-      if (rt.n > 180) {
-        try { ws.close(4429, 'flood'); } catch (_) {}
-      }
+    const elapsed = Math.max(0, (now - rt.last) / 1000);
+    rt.last = now;
+    rt.tokens = Math.min(BUCKET_BURST, rt.tokens + elapsed * BUCKET_RATE);
+    if (rt.sec !== sec) {
+      rt.sec = sec;
+      rt.secCount = 0;
+    }
+    rt.secCount++;
+
+    // Count binary/oversized frames first and close the socket immediately
+    if (typeof raw !== 'string') {
+      await this.closeAndDrop(ws, await this.ctx.storage.get('meta'), 1003, 'binary');
+      return;
+    }
+    if (encoder.encode(raw).byteLength > MAX_MSG_BYTES) {
+      await this.closeAndDrop(ws, await this.ctx.storage.get('meta'), 1009, 'too_large');
+      return;
+    }
+    if (rt.secCount > HARD_LIMIT_PER_SEC) {
+      await this.closeAndDrop(ws, await this.ctx.storage.get('meta'), 4429, 'flood');
       return;
     }
 
@@ -343,11 +477,27 @@ export class RaceRoom extends DurableObject {
     }
     if (!msg || typeof msg !== 'object' || typeof msg.t !== 'string') return;
 
+    // When bucket is empty, drop only high-rate state frames — never control messages
+    if (rt.tokens < 1) {
+      if (msg.t === 'state') return;
+    } else {
+      rt.tokens -= 1;
+    }
+
     const att = ws.deserializeAttachment();
     if (!att) return;
+    if (now - (att.lastSeenAt || 0) >= 15000) {
+      att.lastSeenAt = now;
+      ws.serializeAttachment(att);
+    }
 
     let meta = await this.ctx.storage.get('meta');
     await this.touchActivity(meta, now, false);
+
+    if (now - this.lastEvictCheck >= 5000) {
+      this.lastEvictCheck = now;
+      await this.evictSilentSockets(meta, now);
+    }
 
     const sorted = this.sortPeers(this.getSocketEntries());
     const hostId = sorted.length ? sorted[0][1].id : null;
@@ -380,12 +530,14 @@ export class RaceRoom extends DurableObject {
     }
 
     if (msg.t === 'leave') {
-      this.rates.delete(ws);
-      try { ws.close(1000, 'leave'); } catch (_) {}
-      this.broadcastRoster(meta, ws);
+      await this.closeAndDrop(ws, meta, 1000, 'leave');
       return;
     }
 
+    // Strict allow-list: guests can never forge server messages like roster/welcome/err
+    if (!RELAY_ALLOWED.has(msg.t)) {
+      return;
+    }
     if (HOST_ONLY.has(msg.t) && att.id !== hostId) {
       return;
     }
@@ -393,6 +545,7 @@ export class RaceRoom extends DurableObject {
     let rosterAfter = false;
     if (msg.t === 'race_init' && meta) {
       meta.inRace = true;
+      meta.emptyDriversAt = null;
       meta.raceSeats = {};
       for (const [, a] of sorted) {
         if (a.role === 'driver' && a.seatId) {
@@ -403,20 +556,8 @@ export class RaceRoom extends DurableObject {
     } else if (msg.t === 'back_to_lobby' && meta) {
       meta.inRace = false;
       meta.raceSeats = null;
-      const taken = new Set(
-        sorted.filter(([, a]) => a.role === 'driver' && a.seatId).map(([, a]) => a.seatId)
-      );
-      for (const [sWs, sAtt] of sorted) {
-        if (sAtt.role !== 'driver' && taken.size < MAX_DRIVERS) {
-          const free = SEATS.find(s => !taken.has(s));
-          if (free) {
-            sAtt.role = 'driver';
-            sAtt.seatId = free;
-            taken.add(free);
-            sWs.serializeAttachment(sAtt);
-          }
-        }
-      }
+      meta.emptyDriversAt = null;
+      this.promoteSpectatorsToDrivers(sorted);
       await this.touchActivity(meta, now, true);
       rosterAfter = true;
     }
@@ -447,21 +588,33 @@ export class RaceRoom extends DurableObject {
 
   async webSocketClose(ws) {
     this.rates.delete(ws);
+    this.lastSeen.delete(ws);
+    try { ws.serializeAttachment(null); } catch (_) {}
     try { ws.close(); } catch (_) {}
     const meta = await this.ctx.storage.get('meta');
     const { sorted } = this.broadcastRoster(meta, ws);
-    if (sorted.length === 0 && meta) {
-      await this.touchActivity(meta, Date.now(), true);
+    if (meta) {
+      const now = Date.now();
+      await this.syncEmptyRaceTimer(meta, sorted, now);
+      if (sorted.length === 0) {
+        await this.touchActivity(meta, now, true);
+      }
     }
   }
 
   async webSocketError(ws) {
     this.rates.delete(ws);
+    this.lastSeen.delete(ws);
+    try { ws.serializeAttachment(null); } catch (_) {}
     try { ws.close(); } catch (_) {}
     const meta = await this.ctx.storage.get('meta');
     const { sorted } = this.broadcastRoster(meta, ws);
-    if (sorted.length === 0 && meta) {
-      await this.touchActivity(meta, Date.now(), true);
+    if (meta) {
+      const now = Date.now();
+      await this.syncEmptyRaceTimer(meta, sorted, now);
+      if (sorted.length === 0) {
+        await this.touchActivity(meta, now, true);
+      }
     }
   }
 
@@ -469,18 +622,48 @@ export class RaceRoom extends DurableObject {
     const meta = await this.ctx.storage.get('meta');
     if (!meta) return;
     const now = Date.now();
-    const sockets = this.ctx.getWebSockets();
+
+    await this.evictSilentSockets(meta, now);
+    const entries = this.getSocketEntries();
+
+    // Reset stuck inRace flag if no drivers have been connected past the grace window
+    const hasDriver = entries.some(([, a]) => a.role === 'driver');
+    if (meta.inRace && !hasDriver) {
+      if (!meta.emptyDriversAt) {
+        meta.emptyDriversAt = now;
+        await this.ctx.storage.put('meta', meta);
+      } else if (now - meta.emptyDriversAt >= EMPTY_RACE_GRACE_MS) {
+        meta.inRace = false;
+        meta.raceSeats = null;
+        meta.emptyDriversAt = null;
+        this.promoteSpectatorsToDrivers(this.sortPeers(entries));
+        await this.ctx.storage.put('meta', meta);
+        this.broadcastRoster(meta);
+      }
+    }
+
+    let maxWsLast = 0;
+    for (const [ws, att] of entries) {
+      const seen = this.getWsLastSeen(ws, att);
+      if (seen > maxWsLast) maxWsLast = seen;
+    }
+    const lastSeen = Math.max(meta.lastActiveAt || 0, this.lastAlarmTouch || 0, maxWsLast);
     const ageExceed = now - meta.createdAt >= MAX_MS;
-    const lastSeen = Math.max(meta.lastActiveAt || 0, this.lastAlarmTouch || 0);
-    const idleExceed = now - meta.lastActiveAt >= IDLE_MS && (sockets.length === 0 || now - lastSeen >= IDLE_MS);
+    const idleExceed = now - lastSeen >= IDLE_MS;
+
     if (ageExceed || idleExceed) {
-      for (const ws of sockets) {
+      for (const [ws] of entries) {
+        try { ws.serializeAttachment(null); } catch (_) {}
         try { ws.close(4408, 'expired'); } catch (_) {}
       }
       await this.ctx.storage.deleteAll();
       console.log(JSON.stringify({ event: 'room_closed', reason: ageExceed ? 'max_age' : 'idle' }));
     } else {
-      await this.ctx.storage.setAlarm(Math.min(meta.createdAt + MAX_MS, lastSeen + IDLE_MS));
+      if (maxWsLast > (meta.lastActiveAt || 0)) {
+        meta.lastActiveAt = maxWsLast;
+        await this.ctx.storage.put('meta', meta);
+      }
+      await this.ctx.storage.setAlarm(this.nextAlarmTime(meta, lastSeen));
     }
   }
 }
