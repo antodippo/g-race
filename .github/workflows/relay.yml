@@ -1,0 +1,58 @@
+name: Relay
+on:
+  pull_request:
+    paths: ['relay/**', '.github/workflows/relay.yml']
+  push:
+    branches: [main]
+    paths: ['relay/**', '.github/workflows/relay.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: relay
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx wrangler deploy --dry-run
+      - name: Smoke test against a local relay
+        run: |
+          printf 'ALLOWED_ORIGINS=https://antodippo.com,http://localhost,http://127.0.0.1\n' > .dev.vars
+          npx wrangler dev --port 8787 &
+          DEV_PID=$!
+          trap 'kill $DEV_PID 2>/dev/null || true' EXIT
+          for i in $(seq 30); do curl -sf -o /dev/null http://localhost:8787/health && break; sleep 1; done
+          node smoke.js ws://localhost:8787
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    concurrency:
+      group: relay-production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Smoke test the live relay
+        run: node smoke.js "$RELAY_URL"
+        env:
+          RELAY_URL: ${{ vars.RELAY_URL }}
