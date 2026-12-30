@@ -1,0 +1,25 @@
+name = "g-race-relay"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://antodippo.com"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "RaceRoom"
+
+[exports.RaceRoom]
+type = "durable-object"
+storage = "sqlite"
+
+[[ratelimits]]
+name = "JOIN_LIMIT"
+namespace_id = "1001"
+[ratelimits.simple]
+limit = 20
+period = 60
+
+[observability.logs]
+enabled = true
+invocation_logs = false
