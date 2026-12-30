@@ -1312,6 +1312,19 @@ function locate(c){
   c.prog+=wrap(bi-c.idx,N);c.idx=bi;
   c.off=(c.x-T.X[bi])*T.NX[bi]+(c.y-T.Y[bi])*T.NY[bi];
 }
+function syncOwnedCarProgress(c,keepLapStart){
+  if(!G||!G.T)return;
+  const T=G.T,N=T.N,sp=c.prog;
+  c.idx=((Math.round(sp)%N)+N)%N;
+  locate(c);
+  c.prog=sp;
+  const lp=c.prog-c.laps*N;
+  c.cp=T.CP.filter(g=>lp>=g).length;
+  c.cut=false;
+  if(!keepLapStart&&c.laps>0&&c.lapStart===0&&G.t>0){
+    c.lapStart=Math.max(0,G.t-clamp(lp/N,0,.99)*(T.lapRef||20));
+  }
+}
 function drive(c,thr,brk,steer,dt){
   const s=c.spec,T=G.T,road=c.pit||c.dist<=T.width/2+4,h=c.human&&!(c.me&&autopilot);
   const pm=(h?1:c.perf*(c.human?1:G.D.p))*(1-.3*c.dmg)*(c.fuel>0?1:.3),top=Math.min(s.top*pm*(1+.08*c.draft),c.pl&&h?95:1e9),pw=s.power*pm*(1+.22*c.draft),lat=s.lat*gripF(c)*G.surf*tyreLat(c);
@@ -2560,7 +2573,7 @@ function initSimNet(opts){
           for(const c of G.cars){
             if(!c.me&&!aliveSeats.has(c.id)){
               if(c.human){c.human=false;stats.takeovers++;}
-              c.owned=true;
+              if(!c.owned){c.owned=true;syncOwnedCarProgress(c,c.lapStart>0);}
             }
           }
           if(!$('results').hidden)$('againBtn').textContent='Back to lobby';
@@ -2576,7 +2589,7 @@ function initSimNet(opts){
     electHost(reason);
     if(inRaceView()&&G&&!wasHost&&isHost()&&p.seatId){
       const c=G.cars.find(x=>x.id===p.seatId);
-      if(c&&c.human&&!c.me){c.human=false;c.owned=true;stats.takeovers++;}
+      if(c&&c.human&&!c.me){c.human=false;if(!c.owned){c.owned=true;syncOwnedCarProgress(c,c.lapStart>0);}stats.takeovers++;}
     }
     renderSimUI();
   }
@@ -2633,7 +2646,7 @@ function initSimNet(opts){
     if(!isHost()||!G||!curInit)return;
     send({t:'sync_race',to:targetPeerId,init:curInit,seatId:reclaimedSeat||null,
       rt:G.t,state:G.state,cd:G.cd,lit:G.lit,waitGo:G.waitGo,rain:G.rain,wet:G.wet,rv:G.rv,wxC:G.wxC.slice(),firstFin:G.firstFin,
-      cars:G.cars.map(c=>({arr:packCar(c),best:c.best,last:c.last,fin:c.fin,stops:c.stops}))});
+      cars:G.cars.map(c=>({arr:packCar(c),best:c.best,last:c.last,fin:c.fin,stops:c.stops,lapStart:c.lapStart,cp:c.cp}))});
   }
 
   function handleMessage(msg){
@@ -2725,16 +2738,18 @@ function initSimNet(opts){
         const c=G.cars.find(x=>x.id===SEAT_IDS[row.arr[0]]);if(!c)continue;
         const a=row.arr;c.x=a[1];c.y=a[2];c.a=a[3];c.vx=a[4];c.vy=a[5];c.prog=a[6];c.laps=a[7];c.fuel=a[8];c.tyre=a[9];c.dmg=a[10];c.tyreType=TYRE_ORDER[a[11]];
         c.best=row.best;c.last=row.last;c.fin=row.fin;c.stops=row.stops||0;c.human=!!(a[12]&16);
-        locate(c);
+        const hasLS=Number.isFinite(row.lapStart);c.lapStart=hasLS?row.lapStart:0;
+        syncOwnedCarProgress(c,hasLS);
+        if(Number.isInteger(row.cp))c.cp=clamp(row.cp,0,G.T.CP.length);
       }
       closePitMenu();renderSimUI();return;
     }
     if(msg.t==='tyre'){
-      if(!G||msg.raceId!==raceId)return;
-      if(msg.seat&&TYRES[msg.choice]){
-        const c=G.cars.find(x=>x.id===msg.seat);
-        if(c&&!c.me){c.tyreType=msg.choice;c.pitOrigTyre=msg.choice;c.tyre=1;c.pitOrigWear=1;}
-      }
+      if(!G||!G.waitGo||msg.raceId!==raceId){stats.rejected++;return;}
+      const senderSeat=sender?sender.seatId:null;
+      if(!senderSeat||msg.seat!==senderSeat||!Object.hasOwn(TYRES,msg.choice)){stats.rejected++;return;}
+      const c=G.cars.find(x=>x.id===msg.seat);
+      if(c&&!c.me){c.tyreType=msg.choice;c.pitOrigTyre=msg.choice;c.tyre=1;c.pitOrigWear=1;}
       if(!isHost())return;
       tyreReady[msg.from]=true;
       if(allTyresPicked())sendGo();
@@ -2769,7 +2784,7 @@ function initSimNet(opts){
       const okOwner=(sender&&sid===sender.seatId)||(msg.from===hostId&&!seatOwnerPeer(sid));
       if(!okOwner){stats.rejected++;return;}
       if(c.owned)return;
-      if(Number.isFinite(msg.laps))c.laps=Math.max(c.laps,msg.laps);
+      if(Number.isFinite(msg.laps)&&msg.laps>c.laps){c.laps=msg.laps;c.lapStart=G.t;c.cp=0;}
       if(Number.isFinite(msg.last))c.last=msg.last;
       if(Number.isFinite(msg.best))c.best=msg.best;
       if(Number.isFinite(msg.fin)&&c.fin==null)recordFinish(c,msg.fin);
@@ -2910,6 +2925,7 @@ function syncGarageLock(){
   const host=live&&NET.isHost();
   const role=live&&NET.role?NET.role():'driver';
   const conn=live&&NET.connected?NET.connected():false;
+  const inRace=live&&NET.inRace?NET.inRace():false;
   const m1=$('mode-1');if(m1)m1.disabled=live;
   if(live&&sel.mode!==0){sel.mode=0;press($('modeSeg'),0);updateTracks();}
   const disCfg=live&&!host;
@@ -2918,6 +2934,7 @@ function syncGarageLock(){
   if(live){
     let txt,dis;
     if(!conn){txt='Connecting…';dis=true;}
+    else if(inRace){txt='Race in progress…';dis=true;}
     else if(role==='spectator'){txt='Spectating — waiting for host…';dis=true;}
     else if(host){txt='Start race';dis=false;}
     else{txt='Waiting for host…';dis=true;}
@@ -2930,7 +2947,8 @@ function syncGarageLock(){
 }
 const mpSavedNick=cleanName(store.get('nick',''),12)||'';
 if($('mpNick'))$('mpNick').value=mpSavedNick;
-let relayOverride=window.__KGP_RELAY||'';
+const isLocalHost=()=>location.hostname==='localhost'||location.hostname==='127.0.0.1';
+let relayOverride=isLocalHost()?(window.__KGP_RELAY||''):'';
 
 function initRoomNet(opts){
   const code=parseRoomInput(opts.room);
@@ -2943,7 +2961,7 @@ function initRoomNet(opts){
   const SEAT_IDS=FACTORY.flatMap((f,i)=>[CARS[i].id+'0',CARS[i].id+'1']);
   const SEAT_IDX=new Map(SEAT_IDS.map((id,i)=>[id,i]));
   const TY_CODE={soft:0,med:1,hard:2,wet:3};
-  const FATAL_CLOSE=new Set([4401,4404,4408,4409,4426,4429]);
+  const FATAL_CLOSE=new Set([4401,4404,4408,4409,4426]);
   const BACKOFF=[300,800,1600,3000,5000,5000];
   const ERR_TEXT={
     not_found:'Room '+code+' was not found. Check the code or create a new room.',
@@ -2963,8 +2981,8 @@ function initRoomNet(opts){
   let myNick=cleanName(opts.nick||(saved&&saved.nick)||$('mpNick').value||store.get('nick','')||('Driver '+rndId(2)),12)||'Driver';
   let mySeat=(saved&&SEAT_IDS.includes(saved.seatId))?saved.seatId:'';
   let myRole='driver',myId=null,hostId=null,inRaceSrv=false;
-  let ws=null,wsOpen=false,welcomed=false,reconnecting=false,closingByUser=false,destroyed=false;
-  let createRetried=false,retryIdx=0,retryTimer=0,connTimer=0,lastKa=0,discAt=0;
+  let ws=null,wsOpen=false,welcomed=false,reconnecting=false,closingByUser=false,destroyed=false,returningToLobby=false;
+  let createRetried=false,retryIdx=0,retryTimer=0,connTimer=0,lastKa=0,discAt=0,pingIdx=0;
   let raceId=null,curInit=null,startDeadlineMs=0,lastTx=0,lastPing=0,lastLobby=0,lastHudDraw=0,lastFrameT=0,hiddenAt=document.hidden?Date.now():0;
   let peerOffset={},bestRtt={},pendingPings={},tyreReady={},raceDrivers=[],lastStateAt={},finalSent=false,lastAuthResult=null;
   let peers=[];
@@ -3027,7 +3045,7 @@ function initRoomNet(opts){
     if(!isHost()||!G||!curInit)return;
     send({t:'sync_race',to:targetPeerId,init:curInit,seatId:reclaimedSeat||null,
       rt:G.t,state:G.state,cd:G.cd,lit:G.lit,waitGo:G.waitGo,rain:G.rain,wet:G.wet,rv:G.rv,wxC:G.wxC.slice(),firstFin:G.firstFin,
-      cars:G.cars.map(c=>({arr:packCar(c),best:c.best,last:c.last,fin:c.fin,stops:c.stops}))});
+      cars:G.cars.map(c=>({arr:packCar(c),best:c.best,last:c.last,fin:c.fin,stops:c.stops,lapStart:c.lapStart,cp:c.cp}))});
   }
   function launchHostRace(){
     if(!isHost()||!wsOpen)return;
@@ -3122,6 +3140,28 @@ function initRoomNet(opts){
     syncGarageLock();
     syncBgWorker();
   }
+  function syncHostOwnership(prevHostId){
+    if(!inRaceView()||!G)return;
+    if(isHost()){
+      G.isHost=true;
+      const aliveSeats=new Set(peers.filter(p=>p.role==='driver'&&p.seatId).map(p=>p.seatId));
+      for(const c of G.cars){
+        if(!c.me&&!aliveSeats.has(c.id)){
+          if(!c.owned){c.owned=true;syncOwnedCarProgress(c,c.lapStart>0);}
+          if(c.human){c.human=false;c.silentTaken=false;stats.takeovers++;}
+        }
+      }
+      if(G.waitGo){
+        startDeadlineMs=startDeadlineMs||(Date.now()+4000);
+        if(allTyresPicked())sendGo();
+      }
+      if(!$('results').hidden){$('againBtn').textContent='Back to lobby';$('againBtn').disabled=false;}
+      if(prevHostId&&prevHostId!==myId)stats.hostChanges++;
+    }else if(G.isHost){
+      G.isHost=false;
+      for(const c of G.cars)c.owned=!!c.me;
+    }
+  }
   function handleRoster(msg){
     const prevHost=hostId;
     const prevKnown=new Set(knownPeerIds);
@@ -3141,33 +3181,14 @@ function initRoomNet(opts){
     const newlyJoined=peers.filter(p=>p.id!==myId&&!prevKnown.has(p.id));
     knownPeerIds.clear();for(const p of peers)knownPeerIds.add(p.id);
 
-    if(prevHost&&prevHost!==hostId&&hostId===myId){
+    if(prevHost&&prevHost!==hostId&&hostId===myId&&!inRaceView()){
       stats.hostChanges++;
-      if(inRaceView()&&G){
-        G.isHost=true;
-        const aliveSeats=new Set(peers.filter(p=>p.role==='driver'&&p.seatId).map(p=>p.seatId));
-        for(const c of G.cars){
-          if(!c.me&&!aliveSeats.has(c.id)){
-            if(c.human){c.human=false;stats.takeovers++;}
-            c.owned=true;
-          }
-        }
-        if(G.waitGo){
-          startDeadlineMs=startDeadlineMs||(Date.now()+4000);
-          if(allTyresPicked())sendGo();
-        }
-        if(!$('results').hidden){$('againBtn').textContent='Back to lobby';$('againBtn').disabled=false;}
-      }else if(!inRaceView()){
-        broadcastLobby();
-      }
+      broadcastLobby();
     }
+    syncHostOwnership(prevHost);
     if(isHost()&&inRaceView()&&G){
-      const aliveSeats=new Set(peers.filter(p=>p.role==='driver'&&p.seatId).map(p=>p.seatId));
-      for(const c of G.cars){
-        if(c.human&&!c.me&&!aliveSeats.has(c.id)){c.human=false;c.owned=true;c.silentTaken=false;stats.takeovers++;}
-      }
       for(const p of newlyJoined){
-        const pid=rndId(5);pendingPings[pid]=Date.now();send({t:'ping',to:p.id,id:pid,t0:Date.now()});
+        if(stats.rtt.length===0){const pid=rndId(5);pendingPings[pid]=Date.now();send({t:'ping',to:p.id,id:pid,t0:Date.now()});}
         if(G.state!=='done'){
           if(p.role==='driver'&&p.seatId){
             const c=G.cars.find(x=>x.id===p.seatId);
@@ -3176,10 +3197,8 @@ function initRoomNet(opts){
           sendSyncTo(p.id,p.role==='driver'?p.seatId:null);
         }
       }
-    }else{
-      for(const p of newlyJoined){
-        const pid=rndId(5);pendingPings[pid]=Date.now();send({t:'ping',to:p.id,id:pid,t0:Date.now()});
-      }
+    }else if(!isHost()&&hostId&&hostId!==myId&&(hostId!==prevHost||newlyJoined.some(p=>p.id===hostId))){
+      const pid=rndId(5);pendingPings[pid]=Date.now();send({t:'ping',to:hostId,id:pid,t0:Date.now()});
     }
     renderUI();
   }
@@ -3187,6 +3206,8 @@ function initRoomNet(opts){
     if(!msg||typeof msg!=='object'||typeof msg.t!=='string')return;
     const now=Date.now();
     if(msg.t==='ka_ack')return;
+    // Defense-in-depth: ignore server-only message types if stamped with a peer sender id
+    if((msg.t==='err'||msg.t==='welcome'||msg.t==='roster')&&msg.from){stats.rejected++;return;}
     if(msg.t==='err'){
       if(msg.reason==='exists'&&!welcomed&&opts.mode==='create'&&!createRetried){
         createRetried=true;
@@ -3195,16 +3216,19 @@ function initRoomNet(opts){
         initRoomNet({...opts,room:nextCode,mode:'create'});
         return;
       }
+      if(msg.reason==='rate_limited'&&welcomed)return;
       failAndTeardown(msg.reason||'relay_down',ERR_TEXT[msg.reason]||'Could not connect to room.');
       return;
     }
     if(msg.t==='welcome'){
       clearTimeout(connTimer);
+      const prevHost=hostId;
       welcomed=true;wsOpen=true;reconnecting=false;retryIdx=0;
       myId=msg.id;myRole=msg.role||'driver';hostId=msg.hostId||myId;inRaceSrv=!!msg.inRace;
       if(msg.seatId)mySeat=msg.seatId;
       saveSess();setRoomHash();setMpMsg('',null);
       if(myRole==='spectator'&&inRaceSrv&&!inRaceView())setMpMsg('Race in progress — joining live as spectator.','ok');
+      syncHostOwnership(prevHost);
       renderUI();
       return;
     }
@@ -3251,16 +3275,19 @@ function initRoomNet(opts){
         const c=G.cars.find(x=>x.id===SEAT_IDS[row.arr[0]]);if(!c)continue;
         const a=row.arr;c.x=a[1];c.y=a[2];c.a=a[3];c.vx=a[4];c.vy=a[5];c.prog=a[6];c.laps=a[7];c.fuel=a[8];c.tyre=a[9];c.dmg=a[10];c.tyreType=TYRE_ORDER[a[11]];
         c.best=row.best;c.last=row.last;c.fin=row.fin;c.stops=row.stops||0;c.human=!!(a[12]&16);
-        locate(c);
+        const hasLS=Number.isFinite(row.lapStart);c.lapStart=hasLS?row.lapStart:0;
+        syncOwnedCarProgress(c,hasLS);
+        if(Number.isInteger(row.cp))c.cp=clamp(row.cp,0,G.T.CP.length);
       }
       closePitMenu();renderUI();return;
     }
     if(msg.t==='tyre'){
-      if(!G||msg.raceId!==raceId)return;
-      if(msg.seat&&TYRES[msg.choice]){
-        const c=G.cars.find(x=>x.id===msg.seat);
-        if(c&&!c.me){c.tyreType=msg.choice;c.pitOrigTyre=msg.choice;c.tyre=1;c.pitOrigWear=1;}
-      }
+      if(!G||!G.waitGo||msg.raceId!==raceId){stats.rejected++;return;}
+      const sender=peers.find(p=>p.id===msg.from);
+      const senderSeat=(sender&&sender.role==='driver')?sender.seatId:null;
+      if(!senderSeat||msg.seat!==senderSeat||!Object.hasOwn(TYRES,msg.choice)){stats.rejected++;return;}
+      const c=G.cars.find(x=>x.id===msg.seat);
+      if(c&&!c.me){c.tyreType=msg.choice;c.pitOrigTyre=msg.choice;c.tyre=1;c.pitOrigWear=1;}
       if(!isHost())return;
       tyreReady[msg.from]=true;
       if(allTyresPicked())sendGo();
@@ -3302,7 +3329,7 @@ function initRoomNet(opts){
       const okOwner=(sender&&sender.role==='driver'&&sid===sender.seatId)||(msg.from===hostId&&!seatOwnerPeer(sid));
       if(!okOwner){stats.rejected++;return;}
       if(c.owned)return;
-      if(Number.isFinite(msg.laps))c.laps=Math.max(c.laps,msg.laps);
+      if(Number.isFinite(msg.laps)&&msg.laps>c.laps){c.laps=msg.laps;c.lapStart=G.t;c.cp=0;}
       if(Number.isFinite(msg.last))c.last=msg.last;
       if(Number.isFinite(msg.best))c.best=msg.best;
       if(Number.isFinite(msg.fin)&&c.fin==null)recordFinish(c,msg.fin);
@@ -3327,7 +3354,7 @@ function initRoomNet(opts){
     }
     if(msg.t==='back_to_lobby'){
       if(msg.from!==hostId)return;
-      toGarage();renderUI();
+      returningToLobby=true;toGarage();returningToLobby=false;renderUI();
     }
   }
   function connect(wsMode){
@@ -3357,12 +3384,12 @@ function initRoomNet(opts){
       wsOpen=false;ws=null;
       if(closingByUser)return;
       if(FATAL_CLOSE.has(ev.code)){
-        const reason=ev.code===4404?'not_found':ev.code===4408?'expired':ev.code===4426?'version':ev.code===4429?'rate_limited':ev.code===4401?'replaced':'full';
+        const reason=ev.code===4404?'not_found':ev.code===4408?'expired':ev.code===4426?'version':ev.code===4401?'replaced':'full';
         failAndTeardown(reason);
         return;
       }
       if(!welcomed){
-        failAndTeardown('relay_down');
+        failAndTeardown(ev.code===4429?'rate_limited':'relay_down');
         return;
       }
       if(retryIdx>=BACKOFF.length){
@@ -3370,7 +3397,8 @@ function initRoomNet(opts){
         return;
       }
       if(!reconnecting){reconnecting=true;discAt=Date.now();}
-      const delay=BACKOFF[retryIdx++];
+      const baseDelay=BACKOFF[retryIdx++];
+      const delay=ev.code===4429?Math.max(baseDelay,4000):baseDelay;
       renderUI();
       retryTimer=setTimeout(()=>connect('reconnect'),delay);
     };
@@ -3384,20 +3412,26 @@ function initRoomNet(opts){
     if(document.hidden){if(!hiddenAt)hiddenAt=now;}else if(hiddenAt){if(inRaceView()&&G.state==='race')stats.hiddenMs+=now-hiddenAt;hiddenAt=0;}
     if(wsOpen){
       if(now-lastKa>=20000){lastKa=now;send({t:'ka'});}
-      if(now-lastPing>=2000){
+      const pingEvery=inRaceView()?2000:10000;
+      if(now-lastPing>=pingEvery){
         lastPing=now;
-        for(const p of peers)if(p.id!==myId){const pid=rndId(5);pendingPings[pid]=now;send({t:'ping',to:p.id,id:pid,t0:now});}
+        if(!isHost()){
+          if(hostId&&hostId!==myId){const pid=rndId(5);pendingPings[pid]=now;send({t:'ping',to:hostId,id:pid,t0:now});}
+        }else{
+          const others=peers.filter(p=>p.id!==myId);
+          if(others.length){const target=others[pingIdx++%others.length];const pid=rndId(5);pendingPings[pid]=now;send({t:'ping',to:target.id,id:pid,t0:now});}
+        }
         for(const k of Object.keys(pendingPings))if(now-pendingPings[k]>5000)delete pendingPings[k];
       }
       if(isHost()&&inRaceView()&&G&&G.state==='race'){
         for(const c of G.cars){
           if(c.human&&!c.owned&&lastStateAt[c.id]&&now-lastStateAt[c.id]>3000){
-            c.human=false;c.owned=true;c.silentTaken=true;stats.takeovers++;
+            c.human=false;c.owned=true;c.silentTaken=true;syncOwnedCarProgress(c,c.lapStart>0);stats.takeovers++;
           }
         }
       }
       if(isHost()&&inRaceView()&&G.waitGo&&startDeadlineMs&&now>=startDeadlineMs)sendGo();
-      if(inRaceView()&&!G.waitGo&&now-lastTx>=50){
+      if(inRaceView()&&!G.waitGo&&peers.length>1&&ws&&ws.bufferedAmount<65536&&now-lastTx>=50){
         lastTx=now;
         const ownedCars=G.cars.filter(c=>c.owned);
         if(ownedCars.length)send({t:'state',raceId,rt:+G.t.toFixed(3),cars:ownedCars.map(packCar)});
@@ -3432,9 +3466,9 @@ function initRoomNet(opts){
     if(ws){try{ws.send(JSON.stringify({t:'leave'}));}catch(_){}try{ws.close(1000,'leave');}catch(_){}ws=null;}
     NET=null;
   }
-  function destroyRoom(){
+  function destroyRoom(skipToGarage){
     destroyQuiet();
-    if($('race')&&!$('race').hidden&&G&&G.online)toGarage();
+    if(!skipToGarage&&$('race')&&!$('race').hidden&&G&&G.online)toGarage();
     $('mpPanel').classList.remove('live');
     $('mpIdle').hidden=false;$('mpRoomBox').hidden=true;
     if($('simHud'))$('simHud').hidden=true;
@@ -3443,9 +3477,9 @@ function initRoomNet(opts){
 
   NET={
     room:code,isSim:false,
-    peerId:()=>myId,hostId:()=>hostId,isHost,seatId:()=>mySeat,role:()=>myRole,connected:()=>wsOpen,
+    peerId:()=>myId,hostId:()=>hostId,isHost,seatId:()=>mySeat,role:()=>myRole,connected:()=>wsOpen,inRace:()=>inRaceSrv,
     tick:pump,authResult:()=>lastAuthResult,
-    onStartClick:()=>{if(inRaceView())return true;if(!isHost()||!wsOpen)return true;launchHostRace();return true;},
+    onStartClick:()=>{if(inRaceView()||inRaceSrv)return true;if(!isHost()||!wsOpen)return true;launchHostRace();return true;},
     onStartTyre:choice=>{tyreReady[myId]=true;send({t:'tyre',raceId,seat:mySeat,choice});if(isHost()&&allTyresPicked())sendGo();},
     onLap:c=>{if(c.owned)send({t:'lap',raceId,seat:SEAT_IDX.get(c.id),laps:c.laps,last:c.last,best:c.best,fin:c.fin});},
     onRaceDone:()=>{if(isHost()&&!finalSent){finalSent=true;const order=ranking().map(c=>({id:c.id,fin:c.fin,best:c.best,laps:c.laps,stops:c.stops}));lastAuthResult=order;send({t:'result',raceId,order});}},
@@ -3453,8 +3487,8 @@ function initRoomNet(opts){
       if(isHost()&&!finalSent){finalSent=true;const order=r.map(c=>({id:c.id,fin:c.fin,best:c.best,laps:c.laps,stops:c.stops}));lastAuthResult=order;send({t:'result',raceId,order});}
       renderUI();
     },
-    onAgainClick:()=>{if(isHost()){send({t:'back_to_lobby'});toGarage();renderUI();}},
-    onLeaveRace:()=>{renderUI();},
+    onAgainClick:()=>{if(isHost()){send({t:'back_to_lobby'});returningToLobby=true;toGarage();returningToLobby=false;renderUI();}},
+    onLeaveRace:()=>{if(!returningToLobby&&!destroyed){destroyRoom(true);return;}renderUI();},
     forceClose:()=>{if(ws){try{ws.close(4000,'test');}catch(_){}}},
     summary:()=>({rtt_p50:pct(stats.rtt,.5),rtt_p95:pct(stats.rtt,.95),age_p50:pct(stats.age,.5),age_p95:pct(stats.age,.95),corr_p95:pct(stats.corr,.95),gaps:stats.gaps,fps_p50:pct(stats.fps,.5),takeovers:stats.takeovers,hidden_s:Math.round(stats.hiddenMs/1000),rejected:stats.rejected,host_changes:stats.hostChanges,reconnects:stats.reconnects}),
     peers:()=>peers.map(p=>({id:p.id,nick:p.nick,seatId:p.seatId,role:p.role,isHost:p.id===hostId})),
@@ -3493,9 +3527,9 @@ function applyHash(){
     else if(mm[1]==='jit'&&Number.isFinite(+val))simJit=+val;
     else if(mm[1]==='new')simNew=val==='1'||val==='true';
     else if(mm[1]==='nick')simNick=val;
-    else if(mm[1]==='relay'&&/^wss?:\/\//.test(val))relayVal=val;
+    else if(mm[1]==='relay'&&isLocalHost()&&/^wss?:\/\//.test(val))relayVal=val;
   }
-  if(relayVal)relayOverride=relayVal;
+  if(relayVal&&isLocalHost())relayOverride=relayVal;
   if(sim){
     if(simNew){const clean=h.replace(/(^|&)new=[^&]*/g,'').replace(/^&/,'');try{history.replaceState(null,'','#'+clean);}catch(_){}}
     initSimNet({room:roomVal||'LAB1',rtt:simRtt,jit:simJit,isNew:simNew,nick:simNick});
