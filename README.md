@@ -16,6 +16,8 @@ A top-down, single-screen Formula racing game that runs in the browser. No insta
 - Weather drawn per race (dry, wet or changeable), four tyre compounds (Soft, Medium, Hard and Wet), and wind at Bahrain
 - Fuel, tyre wear, car damage, starting and pause-on-pit tyre selection (including keeping current tyres) and slipstreaming
 - Championship mode with qualifying, F1-style points, a fastest-lap point, team standings and a season summary
+- Per-circuit fastest lap leaderboards (top 10 personal laps with car, tyres, conditions and session info)
+- Shareable PNG summary cards for Grand Prix results, championship standings and fastest lap leaderboards (download, copy image or share directly)
 - Team editor (livery and setup) and track editor, saved in the browser, with shareable links and codes
 
 ## Controls
