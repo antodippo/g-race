@@ -1267,8 +1267,8 @@ function startRace(opt){
     rain,wet,rv:rain?1:0,pat,wxC,surf:T.grip,brk:T.grip,note:'',noteT:0,carPool:pool};
   const startTy=recommendStartTyre();
   for(const c of cars){c.tyreType=startTy;c.pitOrigTyre=startTy;}
-  if(!test&&!quali)SESS.races++;
-  track('race_start',{mode:online?'multi':raceMode(G),track:trackId(T),car:G.me?G.me.spec.id:'spectator',diff:G.D.id,laps:G.laps,weather:pat,round:CH?CH.round+1:0,online,humans:startHumans,is_host:G.isHost,...(online?{race_id:raceId,proto:PROTO}:{})});
+  if(!test&&!quali&&!o.resync)SESS.races++;
+  if(!o.resync)track('race_start',{mode:online?'multi':raceMode(G),track:trackId(T),car:G.me?G.me.spec.id:'spectator',diff:G.D.id,laps:G.laps,weather:pat,round:CH?CH.round+1:0,online,humans:startHumans,is_host:G.isHost,...(online?{race_id:raceId,proto:PROTO}:{})});
   G.note='FORECAST: '+(pat==='dry'?'DRY ALL RACE':pat==='wet'?'WET ALL RACE':'CHANGEABLE, '+(rain?'WET START':'DRY START'));G.noteT=4;
   document.body.classList.toggle('online',online);
   $('restartBtn').hidden=online;$('pmRestartBtn').hidden=online;
@@ -2729,12 +2729,14 @@ function initSimNet(opts){
     }
     if(msg.t==='sync_race'){
       if(msg.from!==hostId||!msg.init)return;
-      resetStats();finalSent=false;lastAuthResult=null;raceId=msg.init.raceId;curInit=msg.init;tokenSeat=msg.init.tokenSeat||{};
+      const newRaceId=msg.init.raceId,sameRace=(raceId===newRaceId);
+      if(!sameRace){resetStats();finalSent=false;lastAuthResult=null;raceId=newRaceId;}
+      curInit=msg.init;tokenSeat=msg.init.tokenSeat||{};
       const T=resolveTrack(msg.init.track);
       const players={};if(msg.init.players)for(const k of Object.keys(msg.init.players))if(SEAT_IDX.has(k))players[k]={nick:cleanName(msg.init.players[k].nick,12)};
       const localId=SEAT_IDS.includes(msg.seatId)?msg.seatId:null;
       if(localId){mySeat=localId;saveSess();stats.reconnects++;}
-      startRace({online:true,isHost:false,raceId,localId,players,grid:msg.init.grid,T,pat:msg.init.pat,rain:!!msg.rain,wxC:msg.wxC||[],windA:msg.init.windA,laps:msg.init.laps,diffIdx:msg.init.diff,waitGo:!!msg.waitGo});
+      startRace({online:true,isHost:false,raceId,resync:sameRace,localId,players,grid:msg.init.grid,T,pat:msg.init.pat,rain:!!msg.rain,wxC:msg.wxC||[],windA:msg.init.windA,laps:msg.init.laps,diffIdx:msg.init.diff,waitGo:!!msg.waitGo});
       G.t=Number.isFinite(msg.rt)?msg.rt:0;G.state=msg.state||'race';G.cd=msg.cd||0;G.lit=msg.lit||0;
       G.wet=clamp(+msg.wet||0,0,1);G.rv=clamp(+msg.rv||0,0,1);G.firstFin=msg.firstFin??null;
       if(Array.isArray(msg.cars))for(const row of msg.cars){
@@ -3007,7 +3009,8 @@ function initRoomNet(opts){
     if(hiddenAt&&inRaceView()&&G&&G.state==='race'){stats.hiddenMs+=Date.now()-hiddenAt;hiddenAt=Date.now();}
     track('mp_net_summary',{race_id:raceId,rtt_p50:pct(stats.rtt,.5),rtt_p95:pct(stats.rtt,.95),age_p50:pct(stats.age,.5),age_p95:pct(stats.age,.95),corr_p95:pct(stats.corr,.95),gaps:stats.gaps,fps_p50:pct(stats.fps,.5),takeovers:stats.takeovers,hidden_s:Math.round(stats.hiddenMs/1000),rejected:stats.rejected},useBeacon?BEACON:undefined);
   }
-  const saveSess=()=>{try{sessionStorage.setItem(sKey,JSON.stringify({token:myToken,nick:myNick,seatId:mySeat}));}catch(_){}store.set('nick',myNick);};
+  const startedRaceIds=new Set();let lastSavedRaceId=(saved&&saved.raceId)||null;
+  const saveSess=()=>{try{sessionStorage.setItem(sKey,JSON.stringify({token:myToken,nick:myNick,seatId:mySeat,raceId:lastSavedRaceId}));}catch(_){}store.set('nick',myNick);};
   saveSess();
 
   const r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000,r1=v=>Math.round(v*10)/10;
@@ -3080,6 +3083,7 @@ function initRoomNet(opts){
     if(pat==='mixed'){const est=sel.laps*T.lapRef*.75,n=Math.random()<.6?1:2;for(let k=0;k<n;k++)wxC.push(est*(.15+Math.random()*.7));wxC.sort((a,b)=>a-b);}
     const windA=T.wind?Math.random()*TAU:null;
     raceId='r'+rndId(8);
+    startedRaceIds.add(raceId);lastSavedRaceId=raceId;saveSess();
     racesStartedInRoom++;
     startDeadlineMs=Date.now()+10000;
     curInit={raceId,track:trackDefFromCurrent(),laps:sel.laps,diff:sel.diff,grid,players,pat,rain,wxC,windA,sentAt:Date.now()};
@@ -3291,7 +3295,7 @@ function initRoomNet(opts){
     }
     if(msg.t==='race_init'){
       if(msg.from!==hostId)return;
-      resetStats();finalSent=false;lastAuthResult=null;raceId=msg.raceId;racesStartedInRoom++;curInit=msg;
+      resetStats();finalSent=false;lastAuthResult=null;raceId=msg.raceId;startedRaceIds.add(raceId);lastSavedRaceId=raceId;saveSess();racesStartedInRoom++;curInit=msg;
       const T=resolveTrack(msg.track);
       const players={};if(msg.players)for(const k of Object.keys(msg.players))if(SEAT_IDX.has(k))players[k]={nick:cleanName(msg.players[k].nick,12)};
       const localId=(myRole==='driver'&&mySeat&&players[mySeat])?mySeat:null;
@@ -3301,13 +3305,16 @@ function initRoomNet(opts){
     }
     if(msg.t==='sync_race'){
       if(msg.from!==hostId||!msg.init)return;
-      resetStats();finalSent=false;lastAuthResult=null;raceId=msg.init.raceId;racesStartedInRoom++;curInit=msg.init;
+      const newRaceId=msg.init.raceId,sameRace=(raceId===newRaceId);
+      const isResync=sameRace||startedRaceIds.has(newRaceId)||lastSavedRaceId===newRaceId;
+      if(!sameRace){resetStats();finalSent=false;lastAuthResult=null;raceId=newRaceId;racesStartedInRoom++;}
+      startedRaceIds.add(newRaceId);lastSavedRaceId=newRaceId;saveSess();curInit=msg.init;
       const T=resolveTrack(msg.init.track);
       const players={};if(msg.init.players)for(const k of Object.keys(msg.init.players))if(SEAT_IDX.has(k))players[k]={nick:cleanName(msg.init.players[k].nick,12)};
       const localId=SEAT_IDS.includes(msg.seatId)?msg.seatId:null;
       if(localId){mySeat=localId;myRole='driver';saveSess();stats.reconnects++;}
       else{myRole='spectator';}
-      startRace({online:true,isHost:false,raceId,localId,players,grid:msg.init.grid,T,pat:msg.init.pat,rain:!!msg.rain,wxC:msg.wxC||[],windA:msg.init.windA,laps:msg.init.laps,diffIdx:msg.init.diff,waitGo:!!msg.waitGo});
+      startRace({online:true,isHost:false,raceId,resync:isResync,localId,players,grid:msg.init.grid,T,pat:msg.init.pat,rain:!!msg.rain,wxC:msg.wxC||[],windA:msg.init.windA,laps:msg.init.laps,diffIdx:msg.init.diff,waitGo:!!msg.waitGo});
       G.t=Number.isFinite(msg.rt)?msg.rt:0;G.state=msg.state||'race';G.cd=msg.cd||0;G.lit=msg.lit||0;
       G.wet=clamp(+msg.wet||0,0,1);G.rv=clamp(+msg.rv||0,0,1);G.firstFin=msg.firstFin??null;
       if(Array.isArray(msg.cars))for(const row of msg.cars){
