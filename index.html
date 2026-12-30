@@ -64,7 +64,7 @@
 <script>
 try{if(/(^|\.)antodippo\.com$/.test(location.hostname)&&!localStorage.getItem('kgp.noanalytics')){
 !function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(function(){var q=function(){(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r)},d=function(){window.requestIdleCallback?requestIdleCallback(q,{timeout:3e3}):setTimeout(q,1)};"complete"===t.readyState?d():addEventListener("load",d,{once:!0})})());var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-posthog.init('phc_AX2sUJcTdCPHRKfPYTeusNCmNgjzBg49MXNNC7eULaip',{api_host:'https://eu.i.posthog.com',defaults:'2026-08-30',cookieless_mode:'always',person_profiles:'never',autocapture:false,rageclick:false,capture_pageview:true,capture_pageleave:true,disable_session_recording:true,disable_surveys:true,capture_heatmaps:false,capture_dead_clicks:false,capture_performance:false,capture_exceptions:false,advanced_disable_feature_flags:true});
+posthog.init('phc_AX2sUJcTdCPHRKfPYTeusNCmNgjzBg49MXNNC7eULaip',{api_host:'https://eu.i.posthog.com',defaults:'2026-08-30',cookieless_mode:'always',person_profiles:'never',autocapture:false,rageclick:false,capture_pageview:true,capture_pageleave:true,disable_capture_url_hashes:true,disable_session_recording:true,disable_surveys:true,capture_heatmaps:false,capture_dead_clicks:false,capture_performance:false,capture_exceptions:false,advanced_disable_feature_flags:true});
 }}catch(_){}
 </script>
 <style>
@@ -964,8 +964,10 @@ function drawCar(g,s,alt,tt){
 
 /* ---------- prefs & analytics ---------- */
 const store={get(k,d){try{const v=localStorage.getItem('kgp.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('kgp.'+k,JSON.stringify(v))}catch(e){}}};
+const PROTO=1;
 const BEACON={transport:'sendBeacon',send_instantly:true};
-const track=(ev,p,o)=>{try{window.posthog&&(o?window.posthog.capture(ev,p,o):window.posthog.capture(ev,p))}catch(_){}};
+const trackLog=[];
+const track=(ev,p,o)=>{const props=p||{};trackLog.push({ev,p:props,o:!!o});if(trackLog.length>200)trackLog.shift();try{if(window.posthog)o?window.posthog.capture(ev,props,o):window.posthog.capture(ev,props);else console.debug('[track]',ev,props);}catch(_){}};
 const SESS={races:0,done:0,champs:0,champDone:0,trackEdits:0,carEdits:0,activeMs:0,visAt:document.hidden?0:performance.now(),sent:false,flushes:0};
 const trackId=T=>T.custom?'custom':T.id;
 const raceMode=g=>g.test?'test':g.quali?'quali':CH?'champ':'single';
@@ -1258,13 +1260,15 @@ function startRace(opt){
   const wet=rain?1:0;
   racingLine(T);
   const wind=T.wind?{a:o.windA!=null?o.windA:Math.random()*TAU,s:0,x:0,y:0}:null;
-  G={T,layer,lg,cars,wind,me:cars.find(c=>c.me)||null,test,quali,online,livePit:!!(online||o.livePit),isHost:online?!!o.isHost:true,waitGo:!!o.waitGo,pitDeadline:o.startDeadline||0,firstFin:null,pairHit:{},pitStrip:false,
+  const startHumans=cars.filter(c=>c.human).length;
+  const raceId=online?(o.raceId||null):null;
+  G={T,layer,lg,cars,wind,me:cars.find(c=>c.me)||null,test,quali,online,livePit:!!(online||o.livePit),isHost:online?!!o.isHost:true,waitGo:!!o.waitGo,pitDeadline:o.startDeadline||0,firstFin:null,pairHit:{},pitStrip:false,raceId,startHumans,
     laps,diff:D.m,D,state:'count',cd:3.4,lit:0,t:0,endT:0,wrong:0,parts:[],hitT:0,paused:false,pitPick:false,pitMode:null,
     rain,wet,rv:rain?1:0,pat,wxC,surf:T.grip,brk:T.grip,note:'',noteT:0,carPool:pool};
   const startTy=recommendStartTyre();
   for(const c of cars){c.tyreType=startTy;c.pitOrigTyre=startTy;}
-  if(!test&&!quali)SESS.races++;
-  track('race_start',{mode:online?'multi':raceMode(G),track:trackId(T),car:G.me?G.me.spec.id:'spectator',diff:G.D.id,laps:G.laps,weather:pat,round:CH?CH.round+1:0,online,humans:cars.filter(c=>c.human).length,is_host:G.isHost});
+  if(!test&&!quali&&!o.resync)SESS.races++;
+  if(!o.resync)track('race_start',{mode:online?'multi':raceMode(G),track:trackId(T),car:G.me?G.me.spec.id:'spectator',diff:G.D.id,laps:G.laps,weather:pat,round:CH?CH.round+1:0,online,humans:startHumans,is_host:G.isHost,...(online?{race_id:raceId,proto:PROTO}:{})});
   G.note='FORECAST: '+(pat==='dry'?'DRY ALL RACE':pat==='wet'?'WET ALL RACE':'CHANGEABLE, '+(rain?'WET START':'DRY START'));G.noteT=4;
   document.body.classList.toggle('online',online);
   $('restartBtn').hidden=online;$('pmRestartBtn').hidden=online;
@@ -1609,7 +1613,7 @@ function finish(authOrder){
     if(m.best!=null&&(old==null||m.best<old)){store.set('best.'+T.id,m.best);const e=document.querySelector(`[data-best="${T.id}"]`);if(e)e.textContent=fmt(m.best);}}
   let fl=null;for(const c of G.cars)if(c.best!=null&&(!fl||c.best<fl.best))fl=c;
   if(!G.test&&!G.quali)SESS.done++;
-  track('race_finish',{mode:G.online?'multi':raceMode(G),track:trackId(T),car:m?m.spec.id:'spectator',diff:G.D.id,laps:G.laps,pos,won:pos===1?1:0,stops:m?m.stops:0,duration_s:Math.round(G.t),best_lap_s:m&&m.best!=null?+m.best.toFixed(2):null,round:CH?CH.round+1:0,online:G.online,humans:G.cars.filter(c=>c.human).length,is_host:G.isHost});
+  track('race_finish',{mode:G.online?'multi':raceMode(G),track:trackId(T),car:m?m.spec.id:'spectator',diff:G.D.id,laps:G.laps,pos,won:pos===1?1:0,stops:m?m.stops:0,duration_s:Math.round(G.t),best_lap_s:m&&m.best!=null?+m.best.toFixed(2):null,round:CH?CH.round+1:0,online:G.online,humans:G.startHumans,is_host:G.isHost,...(G.online?{race_id:G.raceId,proto:PROTO}:{})});
   const ord=['','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'];
   let title=m?(pos===1?'You win ':'You finish ')+`<span>${pos===1?T.name:ord[pos]}</span>`:`${r[0]?r[0].name:'Winner'} wins <span>${T.name}</span>`;
   if(G.quali){CH.grid=r.map(c=>c.id);CH.phase='race';$('resTable').className='nopts';$('champBox').hidden=true;
@@ -2285,7 +2289,7 @@ $('towerTog').onclick=()=>{
   $('towerTog').setAttribute('aria-expanded',open?'true':'false');
   setTimeout(resize,20);
 };
-function trackQuit(reason){if(G&&!$('race').hidden&&G.state!=='done')track('race_quit',{reason,mode:G.online?'multi':raceMode(G),track:trackId(G.T),car:G.me?G.me.spec.id:'spectator',diff:G.D.id,laps_done:G.me?G.me.laps:0,laps:G.laps,duration_s:Math.round(G.t),online:G.online});}
+function trackQuit(reason){if(G&&!$('race').hidden&&G.state!=='done')track('race_quit',{reason,mode:G.online?'multi':raceMode(G),track:trackId(G.T),car:G.me?G.me.spec.id:'spectator',diff:G.D.id,laps_done:G.me?G.me.laps:0,laps:G.laps,duration_s:Math.round(G.t),online:G.online,humans:G.startHumans,is_host:G.isHost,...(G.online?{race_id:G.raceId,proto:PROTO}:{})});}
 function startChamp(){CH=newCH();SESS.champs++;track('champ_start',{rounds:CH.tracks.length,quali:CH.quali,car:CARS[sel.car].id,diff:DIFFS[sel.diff].id,laps:sel.laps});}
 function restart(){if(G&&G.online)return;trackQuit('restart');startRace(G&&G.test?{T:G.T,test:true}:undefined);}
 function toGarage(){trackQuit('quit');cancelAnimationFrame(raf);closePitMenu();closePitStrip();$('pauseModal').hidden=true;document.body.classList.remove('online');$('againBtn').disabled=false;if(G&&G.online&&NET&&NET.onLeaveRace)NET.onLeaveRace();if($('simHud'))$('simHud').hidden=!(NET&&NET.isSim&&G&&G.online&&!$('race').hidden);CH=null;const t=G&&G.test;if(G)G.test=false;show(t?'editor':'garage');audioFrame();if(t)edDraw();else renderTrackList();}
@@ -2631,7 +2635,7 @@ function initSimNet(opts){
     raceId='r'+rndId(8);
     startDeadlineMs=Date.now()+10000;
     curInit={raceId,track:trackDefFromCurrent(),laps:sel.laps,diff:sel.diff,grid,players,tokenSeat,pat,rain,wxC,windA,sentAt:Date.now()};
-    startRace({online:true,isHost:true,localId:mySeat,players,grid,T,pat,rain,wxC,windA,laps:sel.laps,diffIdx:sel.diff,waitGo:true,startDeadline:performance.now()+10000});
+    startRace({online:true,isHost:true,raceId,localId:mySeat,players,grid,T,pat,rain,wxC,windA,laps:sel.laps,diffIdx:sel.diff,waitGo:true,startDeadline:performance.now()+10000});
     send({t:'race_init',...curInit});
     broadcastHello();renderSimUI();
   }
@@ -2720,17 +2724,19 @@ function initSimNet(opts){
       const players={};if(msg.players)for(const k of Object.keys(msg.players))if(SEAT_IDX.has(k))players[k]={nick:cleanName(msg.players[k].nick,12)};
       if(!players[mySeat])mySeat=Object.keys(players).find(k=>tokenSeat[myToken]===k)||null;
       const off=peerOffset[msg.from]||0,elapsed=clamp((now+off-msg.sentAt),0,9000);
-      startRace({online:true,isHost:false,localId:mySeat,players,grid:msg.grid,T,pat:msg.pat,rain:!!msg.rain,wxC:msg.wxC||[],windA:msg.windA,laps:msg.laps,diffIdx:msg.diff,waitGo:true,startDeadline:performance.now()+Math.max(500,10000-elapsed)});
+      startRace({online:true,isHost:false,raceId,localId:mySeat,players,grid:msg.grid,T,pat:msg.pat,rain:!!msg.rain,wxC:msg.wxC||[],windA:msg.windA,laps:msg.laps,diffIdx:msg.diff,waitGo:true,startDeadline:performance.now()+Math.max(500,10000-elapsed)});
       renderSimUI();return;
     }
     if(msg.t==='sync_race'){
       if(msg.from!==hostId||!msg.init)return;
-      resetStats();finalSent=false;lastAuthResult=null;raceId=msg.init.raceId;curInit=msg.init;tokenSeat=msg.init.tokenSeat||{};
+      const newRaceId=msg.init.raceId,sameRace=(raceId===newRaceId);
+      if(!sameRace){resetStats();finalSent=false;lastAuthResult=null;raceId=newRaceId;}
+      curInit=msg.init;tokenSeat=msg.init.tokenSeat||{};
       const T=resolveTrack(msg.init.track);
       const players={};if(msg.init.players)for(const k of Object.keys(msg.init.players))if(SEAT_IDX.has(k))players[k]={nick:cleanName(msg.init.players[k].nick,12)};
       const localId=SEAT_IDS.includes(msg.seatId)?msg.seatId:null;
       if(localId){mySeat=localId;saveSess();stats.reconnects++;}
-      startRace({online:true,isHost:false,localId,players,grid:msg.init.grid,T,pat:msg.init.pat,rain:!!msg.rain,wxC:msg.wxC||[],windA:msg.init.windA,laps:msg.init.laps,diffIdx:msg.init.diff,waitGo:!!msg.waitGo});
+      startRace({online:true,isHost:false,raceId,resync:sameRace,localId,players,grid:msg.init.grid,T,pat:msg.init.pat,rain:!!msg.rain,wxC:msg.wxC||[],windA:msg.init.windA,laps:msg.init.laps,diffIdx:msg.init.diff,waitGo:!!msg.waitGo});
       G.t=Number.isFinite(msg.rt)?msg.rt:0;G.state=msg.state||'race';G.cd=msg.cd||0;G.lit=msg.lit||0;
       G.wet=clamp(+msg.wet||0,0,1);G.rv=clamp(+msg.rv||0,0,1);G.firstFin=msg.firstFin??null;
       if(Array.isArray(msg.cars))for(const row of msg.cars){
@@ -2897,7 +2903,6 @@ function initSimNet(opts){
 }
 
 /* ---------- online multiplayer WebSocket client (Cloudflare Durable Object relay) ---------- */
-const PROTO=1;
 const RELAY_URL='wss://g-race-relay.antodippo.workers.dev';
 const ROOM_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const ROOM_CODE_RE=/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
@@ -2988,7 +2993,24 @@ function initRoomNet(opts){
   let peers=[];
   const knownPeerIds=new Set();
   const stats={rtt:[],age:[],corr:[],fps:[],gaps:0,takeovers:0,hiddenMs:0,rejected:0,hostChanges:0,reconnects:0};
-  const saveSess=()=>{try{sessionStorage.setItem(sKey,JSON.stringify({token:myToken,nick:myNick,seatId:mySeat}));}catch(_){}store.set('nick',myNick);};
+  const roomEnteredAt=Date.now();
+  let connectStartedAt=performance.now(),firstWelcomeDone=false,reconnAttempts=0,racesStartedInRoom=0,lobbyLeaveSent=false,summarySentFor=null,errCount=0;
+  const JOIN_FAIL_REASONS=new Set(['not_found','full','rate_limited','version','relay_down','timeout','expired','replaced']);
+  const currentPhase=()=>!$('race').hidden?'race':!$('results').hidden?'results':'lobby';
+  function emitMpError(where,code){if(errCount>=5)return;errCount++;track('mp_error',{where,code});}
+  function emitLobbyLeave(useBeacon){
+    if(!welcomed||racesStartedInRoom!==0||lobbyLeaveSent)return;
+    lobbyLeaveSent=true;
+    track('mp_lobby_leave',{wait_s:Math.max(0,Math.round((Date.now()-roomEnteredAt)/1000)),humans:Math.max(1,peers.filter(p=>p.role==='driver').length)},useBeacon?BEACON:undefined);
+  }
+  function emitNetSummary(useBeacon){
+    if(!raceId||summarySentFor===raceId)return;
+    summarySentFor=raceId;
+    if(hiddenAt&&inRaceView()&&G&&G.state==='race'){stats.hiddenMs+=Date.now()-hiddenAt;hiddenAt=Date.now();}
+    track('mp_net_summary',{race_id:raceId,rtt_p50:pct(stats.rtt,.5),rtt_p95:pct(stats.rtt,.95),age_p50:pct(stats.age,.5),age_p95:pct(stats.age,.95),corr_p95:pct(stats.corr,.95),gaps:stats.gaps,fps_p50:pct(stats.fps,.5),takeovers:stats.takeovers,hidden_s:Math.round(stats.hiddenMs/1000),rejected:stats.rejected},useBeacon?BEACON:undefined);
+  }
+  const startedRaceIds=new Set();let lastSavedRaceId=(saved&&saved.raceId)||null;
+  const saveSess=()=>{try{sessionStorage.setItem(sKey,JSON.stringify({token:myToken,nick:myNick,seatId:mySeat,raceId:lastSavedRaceId}));}catch(_){}store.set('nick',myNick);};
   saveSess();
 
   const r2=v=>Math.round(v*100)/100,r3=v=>Math.round(v*1000)/1000,r1=v=>Math.round(v*10)/10;
@@ -3028,7 +3050,7 @@ function initRoomNet(opts){
   }
   function send(msg){
     if(destroyed||!ws||ws.readyState!==1)return;
-    try{ws.send(JSON.stringify(msg));}catch(_){}
+    try{ws.send(JSON.stringify(msg));}catch(_){emitMpError('ws_send','send_failed');}
   }
   function broadcastLobby(){
     if(!isHost()||inRaceView()||!wsOpen)return;
@@ -3061,9 +3083,11 @@ function initRoomNet(opts){
     if(pat==='mixed'){const est=sel.laps*T.lapRef*.75,n=Math.random()<.6?1:2;for(let k=0;k<n;k++)wxC.push(est*(.15+Math.random()*.7));wxC.sort((a,b)=>a-b);}
     const windA=T.wind?Math.random()*TAU:null;
     raceId='r'+rndId(8);
+    startedRaceIds.add(raceId);lastSavedRaceId=raceId;saveSess();
+    racesStartedInRoom++;
     startDeadlineMs=Date.now()+10000;
     curInit={raceId,track:trackDefFromCurrent(),laps:sel.laps,diff:sel.diff,grid,players,pat,rain,wxC,windA,sentAt:Date.now()};
-    startRace({online:true,isHost:true,localId:myRole==='driver'?mySeat:null,players,grid,T,pat,rain,wxC,windA,laps:sel.laps,diffIdx:sel.diff,waitGo:true,startDeadline:performance.now()+10000});
+    startRace({online:true,isHost:true,raceId,localId:myRole==='driver'?mySeat:null,players,grid,T,pat,rain,wxC,windA,laps:sel.laps,diffIdx:sel.diff,waitGo:true,startDeadline:performance.now()+10000});
     send({t:'race_init',...curInit});
     const now=Date.now();
     for(const c of G.cars)if(c.human&&!c.owned)lastStateAt[c.id]=now;
@@ -3127,7 +3151,11 @@ function initRoomNet(opts){
   function failAndTeardown(reason,text){
     if(destroyed)return;
     closingByUser=true;
+    if(!welcomed){const r=JOIN_FAIL_REASONS.has(reason)?reason:'relay_down';track('mp_join_fail',{reason:r,proto:PROTO});}
+    else if(inRaceView())emitNetSummary(false);
     clearTimeout(retryTimer);clearTimeout(connTimer);clearInterval(pumpTimer);
+    removeEventListener('beforeunload',onUnload);
+    removeEventListener('pagehide',onPageHide);
     if(ws){try{ws.close();}catch(_){}ws=null;}
     destroyed=true;
     NET=null;
@@ -3156,7 +3184,11 @@ function initRoomNet(opts){
         if(allTyresPicked())sendGo();
       }
       if(!$('results').hidden){$('againBtn').textContent='Back to lobby';$('againBtn').disabled=false;}
-      if(prevHostId&&prevHostId!==myId)stats.hostChanges++;
+      if(prevHostId&&prevHostId!==myId){
+        stats.hostChanges++;
+        const hReason=peers.some(p=>p.id===prevHostId)?'silent':'left';
+        track('mp_host_change',{phase:currentPhase(),reason:hReason});
+      }
     }else if(G.isHost){
       G.isHost=false;
       for(const c of G.cars)c.owned=!!c.me;
@@ -3183,6 +3215,8 @@ function initRoomNet(opts){
 
     if(prevHost&&prevHost!==hostId&&hostId===myId&&!inRaceView()){
       stats.hostChanges++;
+      const hReason=peers.some(p=>p.id===prevHost)?'silent':'left';
+      track('mp_host_change',{phase:currentPhase(),reason:hReason});
       broadcastLobby();
     }
     syncHostOwnership(prevHost);
@@ -3217,15 +3251,25 @@ function initRoomNet(opts){
         return;
       }
       if(msg.reason==='rate_limited'&&welcomed)return;
+      if(reconnecting){track('mp_reconnect',{ok:false,away_ms:Math.max(0,Date.now()-(discAt||Date.now())),attempts:Math.max(1,reconnAttempts)});}
       failAndTeardown(msg.reason||'relay_down',ERR_TEXT[msg.reason]||'Could not connect to room.');
       return;
     }
     if(msg.t==='welcome'){
       clearTimeout(connTimer);
       const prevHost=hostId;
+      const wasRecon=reconnecting;
       welcomed=true;wsOpen=true;reconnecting=false;retryIdx=0;
       myId=msg.id;myRole=msg.role||'driver';hostId=msg.hostId||myId;inRaceSrv=!!msg.inRace;
       if(msg.seatId)mySeat=msg.seatId;
+      if(!firstWelcomeDone){
+        firstWelcomeDone=true;
+        if(opts.mode==='create')track('mp_room_create',{proto:PROTO});
+        else track('mp_room_join',{via:opts.via==='link'?'link':'code',as:myRole==='spectator'?'spectator':'driver',connect_ms:Math.max(0,Math.round(performance.now()-connectStartedAt)),proto:PROTO});
+      }else if(wasRecon){
+        track('mp_reconnect',{ok:true,away_ms:Math.max(0,Date.now()-(discAt||Date.now())),attempts:Math.max(1,reconnAttempts)});
+        reconnAttempts=0;discAt=0;
+      }
       saveSess();setRoomHash();setMpMsg('',null);
       if(myRole==='spectator'&&inRaceSrv&&!inRaceView())setMpMsg('Race in progress — joining live as spectator.','ok');
       syncHostOwnership(prevHost);
@@ -3251,23 +3295,26 @@ function initRoomNet(opts){
     }
     if(msg.t==='race_init'){
       if(msg.from!==hostId)return;
-      resetStats();finalSent=false;lastAuthResult=null;raceId=msg.raceId;curInit=msg;
+      resetStats();finalSent=false;lastAuthResult=null;raceId=msg.raceId;startedRaceIds.add(raceId);lastSavedRaceId=raceId;saveSess();racesStartedInRoom++;curInit=msg;
       const T=resolveTrack(msg.track);
       const players={};if(msg.players)for(const k of Object.keys(msg.players))if(SEAT_IDX.has(k))players[k]={nick:cleanName(msg.players[k].nick,12)};
       const localId=(myRole==='driver'&&mySeat&&players[mySeat])?mySeat:null;
       const off=peerOffset[msg.from]||0,elapsed=clamp((now+off-msg.sentAt),0,9000);
-      startRace({online:true,isHost:false,localId,players,grid:msg.grid,T,pat:msg.pat,rain:!!msg.rain,wxC:msg.wxC||[],windA:msg.windA,laps:msg.laps,diffIdx:msg.diff,waitGo:true,startDeadline:performance.now()+Math.max(500,10000-elapsed)});
+      startRace({online:true,isHost:false,raceId,localId,players,grid:msg.grid,T,pat:msg.pat,rain:!!msg.rain,wxC:msg.wxC||[],windA:msg.windA,laps:msg.laps,diffIdx:msg.diff,waitGo:true,startDeadline:performance.now()+Math.max(500,10000-elapsed)});
       renderUI();return;
     }
     if(msg.t==='sync_race'){
       if(msg.from!==hostId||!msg.init)return;
-      resetStats();finalSent=false;lastAuthResult=null;raceId=msg.init.raceId;curInit=msg.init;
+      const newRaceId=msg.init.raceId,sameRace=(raceId===newRaceId);
+      const isResync=sameRace||startedRaceIds.has(newRaceId)||lastSavedRaceId===newRaceId;
+      if(!sameRace){resetStats();finalSent=false;lastAuthResult=null;raceId=newRaceId;racesStartedInRoom++;}
+      startedRaceIds.add(newRaceId);lastSavedRaceId=newRaceId;saveSess();curInit=msg.init;
       const T=resolveTrack(msg.init.track);
       const players={};if(msg.init.players)for(const k of Object.keys(msg.init.players))if(SEAT_IDX.has(k))players[k]={nick:cleanName(msg.init.players[k].nick,12)};
       const localId=SEAT_IDS.includes(msg.seatId)?msg.seatId:null;
       if(localId){mySeat=localId;myRole='driver';saveSess();stats.reconnects++;}
       else{myRole='spectator';}
-      startRace({online:true,isHost:false,localId,players,grid:msg.init.grid,T,pat:msg.init.pat,rain:!!msg.rain,wxC:msg.wxC||[],windA:msg.init.windA,laps:msg.init.laps,diffIdx:msg.init.diff,waitGo:!!msg.waitGo});
+      startRace({online:true,isHost:false,raceId,resync:isResync,localId,players,grid:msg.init.grid,T,pat:msg.init.pat,rain:!!msg.rain,wxC:msg.wxC||[],windA:msg.init.windA,laps:msg.init.laps,diffIdx:msg.init.diff,waitGo:!!msg.waitGo});
       G.t=Number.isFinite(msg.rt)?msg.rt:0;G.state=msg.state||'race';G.cd=msg.cd||0;G.lit=msg.lit||0;
       G.wet=clamp(+msg.wet||0,0,1);G.rv=clamp(+msg.rv||0,0,1);G.firstFin=msg.firstFin??null;
       if(Array.isArray(msg.cars))for(const row of msg.cars){
@@ -3361,11 +3408,13 @@ function initRoomNet(opts){
     if(destroyed)return;
     clearTimeout(connTimer);
     wsOpen=false;
+    connectStartedAt=performance.now();
+    if(wsMode==='reconnect')reconnAttempts++;
     const q=new URLSearchParams({mode:wsMode,proto:String(PROTO),token:myToken,nick:myNick});
     if(mySeat)q.set('seat',mySeat);
     let sock;
     try{sock=new WebSocket(`${base}/v1/room/${code}?${q.toString()}`);}
-    catch(_){failAndTeardown('relay_down');return;}
+    catch(_){emitMpError('ws_connect','construct_failed');failAndTeardown('relay_down');return;}
     ws=sock;
     connTimer=setTimeout(()=>{
       if(!wsOpen&&ws===sock){
@@ -3375,15 +3424,19 @@ function initRoomNet(opts){
     },8000);
     sock.onmessage=ev=>{
       if(destroyed||ws!==sock||typeof ev.data!=='string')return;
-      let msg;try{msg=JSON.parse(ev.data);}catch(_){return;}
-      handleMessage(msg);
+      let msg;try{msg=JSON.parse(ev.data);}catch(_){emitMpError('ws_message','bad_json');return;}
+      try{handleMessage(msg);}catch(_){emitMpError('ws_handler','handler_throw');}
     };
     sock.onclose=ev=>{
       clearTimeout(connTimer);
       if(ws!==sock||destroyed)return;
       wsOpen=false;ws=null;
       if(closingByUser)return;
+      if(welcomed&&!reconnecting){
+        track('mp_disconnect',{phase:currentPhase(),close_code:Number.isInteger(ev.code)?ev.code:0,hidden:!!document.hidden});
+      }
       if(FATAL_CLOSE.has(ev.code)){
+        if(reconnecting)track('mp_reconnect',{ok:false,away_ms:Math.max(0,Date.now()-(discAt||Date.now())),attempts:Math.max(1,reconnAttempts)});
         const reason=ev.code===4404?'not_found':ev.code===4408?'expired':ev.code===4426?'version':ev.code===4401?'replaced':'full';
         failAndTeardown(reason);
         return;
@@ -3393,10 +3446,11 @@ function initRoomNet(opts){
         return;
       }
       if(retryIdx>=BACKOFF.length){
+        track('mp_reconnect',{ok:false,away_ms:Math.max(0,Date.now()-(discAt||Date.now())),attempts:Math.max(1,reconnAttempts)});
         failAndTeardown('relay_down','Lost connection to room.');
         return;
       }
-      if(!reconnecting){reconnecting=true;discAt=Date.now();}
+      if(!reconnecting){reconnecting=true;discAt=Date.now();reconnAttempts=0;}
       const baseDelay=BACKOFF[retryIdx++];
       const delay=ev.code===4429?Math.max(baseDelay,4000):baseDelay;
       renderUI();
@@ -3441,7 +3495,14 @@ function initRoomNet(opts){
   }
   const pumpTimer=setInterval(()=>pump(performance.now()),20);
   const onUnload=()=>{if(!closingByUser&&ws&&ws.readyState===1)try{ws.send(JSON.stringify({t:'leave'}));}catch(_){}};
+  const onPageHide=()=>{
+    if(destroyed)return;
+    if(inRaceView())emitNetSummary(true);
+    else emitLobbyLeave(true);
+    if(!closingByUser&&ws&&ws.readyState===1)try{ws.send(JSON.stringify({t:'leave'}));}catch(_){}
+  };
   addEventListener('beforeunload',onUnload);
+  addEventListener('pagehide',onPageHide);
 
   $('mpNickLive').oninput=()=>{myNick=cleanName($('mpNickLive').value,12)||'Driver';$('mpNick').value=myNick;saveSess();send({t:'nick',nick:myNick});};
   $('mpSeat').onchange=()=>{
@@ -3462,11 +3523,14 @@ function initRoomNet(opts){
     closingByUser=true;destroyed=true;
     clearTimeout(retryTimer);clearTimeout(connTimer);clearInterval(pumpTimer);
     removeEventListener('beforeunload',onUnload);
+    removeEventListener('pagehide',onPageHide);
     for(const id of['trackList','lapSeg','diffSeg'])$(id).removeEventListener('click',onLobbyCfg);
     if(ws){try{ws.send(JSON.stringify({t:'leave'}));}catch(_){}try{ws.close(1000,'leave');}catch(_){}ws=null;}
     NET=null;
   }
   function destroyRoom(skipToGarage){
+    if(inRaceView())emitNetSummary(false);
+    else emitLobbyLeave(false);
     destroyQuiet();
     if(!skipToGarage&&$('race')&&!$('race').hidden&&G&&G.online)toGarage();
     $('mpPanel').classList.remove('live');
@@ -3485,10 +3549,11 @@ function initRoomNet(opts){
     onRaceDone:()=>{if(isHost()&&!finalSent){finalSent=true;const order=ranking().map(c=>({id:c.id,fin:c.fin,best:c.best,laps:c.laps,stops:c.stops}));lastAuthResult=order;send({t:'result',raceId,order});}},
     onFinish:r=>{
       if(isHost()&&!finalSent){finalSent=true;const order=r.map(c=>({id:c.id,fin:c.fin,best:c.best,laps:c.laps,stops:c.stops}));lastAuthResult=order;send({t:'result',raceId,order});}
+      emitNetSummary(false);
       renderUI();
     },
     onAgainClick:()=>{if(isHost()){send({t:'back_to_lobby'});returningToLobby=true;toGarage();returningToLobby=false;renderUI();}},
-    onLeaveRace:()=>{if(!returningToLobby&&!destroyed){destroyRoom(true);return;}renderUI();},
+    onLeaveRace:()=>{emitNetSummary(false);if(!returningToLobby&&!destroyed){destroyRoom(true);return;}renderUI();},
     forceClose:()=>{if(ws){try{ws.close(4000,'test');}catch(_){}}},
     summary:()=>({rtt_p50:pct(stats.rtt,.5),rtt_p95:pct(stats.rtt,.95),age_p50:pct(stats.age,.5),age_p95:pct(stats.age,.95),corr_p95:pct(stats.corr,.95),gaps:stats.gaps,fps_p50:pct(stats.fps,.5),takeovers:stats.takeovers,hidden_s:Math.round(stats.hiddenMs/1000),rejected:stats.rejected,host_changes:stats.hostChanges,reconnects:stats.reconnects}),
     peers:()=>peers.map(p=>({id:p.id,nick:p.nick,seatId:p.seatId,role:p.role,isHost:p.id===hostId})),
@@ -3546,7 +3611,7 @@ buildGarage();
 applyHash();
 addEventListener('hashchange',()=>{if($('race').hidden)applyHash();});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-window.__kgp={DIFFS,TYRES,FACTORY,CARS,BUILT:()=>BUILT,g:()=>G,ed:()=>ED,edOpen,OVAL,edRefresh,customs:()=>customs,start:startRace,sel,choosePitTyre,pickLivePitTyre,audio:()=>A,mob:()=>mob,setCtrl:selectCtrlMode,setAutoGas,renderPad,tiltDebug:updateTiltFromUp,mp:()=>NET,netSummary:()=>NET?NET.summary():null,step:(n)=>{for(let i=0;i<n&&G.state!=='done'&&!G.pitPick;i++)step(1/120)},auto:v=>{autopilot=v},keys,state:()=>({t:G.t,state:G.state,online:G.online,livePit:G.livePit,pitPick:G.pitPick,pitStrip:G.pitStrip,pitMode:G.pitMode,firstFin:G.firstFin,wet:G.wet,rv:G.rv,wind:G.wind&&G.wind.s,rain:G.rain,quali:G.quali,cars:G.cars.map(c=>({id:c.id,name:c.name,n:c.name+(c.me?c.spec.id:''),me:c.me,human:c.human,owned:c.owned,x:c.x,y:c.y,laps:c.laps,best:c.best,fin:c.fin,prog:c.prog,dmg:c.dmg,tyre:c.tyre,tyreType:c.tyreType,pitTyre:c.pitTyre,pitOrigTyre:c.pitOrigTyre,pitOrigWear:c.pitOrigWear,tyreDone:c.tyreDone,lock:c.lock,svc:c.svc,tyreSvc:c.tyreSvc,fuel:c.fuel,stops:c.stops,cuts:c.cuts,wt:c.tyreType==='wet'}))}),draw:()=>draw(),hud:updateHud};
+window.__kgp={DIFFS,TYRES,FACTORY,CARS,BUILT:()=>BUILT,g:()=>G,ed:()=>ED,edOpen,OVAL,edRefresh,customs:()=>customs,start:startRace,sel,choosePitTyre,pickLivePitTyre,audio:()=>A,mob:()=>mob,setCtrl:selectCtrlMode,setAutoGas,renderPad,tiltDebug:updateTiltFromUp,mp:()=>NET,netSummary:()=>NET?NET.summary():null,events:()=>trackLog.slice(),clearEvents:()=>{trackLog.length=0;},step:(n)=>{for(let i=0;i<n&&G.state!=='done'&&!G.pitPick;i++)step(1/120)},auto:v=>{autopilot=v},keys,state:()=>({t:G.t,state:G.state,online:G.online,livePit:G.livePit,pitPick:G.pitPick,pitStrip:G.pitStrip,pitMode:G.pitMode,firstFin:G.firstFin,wet:G.wet,rv:G.rv,wind:G.wind&&G.wind.s,rain:G.rain,quali:G.quali,cars:G.cars.map(c=>({id:c.id,name:c.name,n:c.name+(c.me?c.spec.id:''),me:c.me,human:c.human,owned:c.owned,x:c.x,y:c.y,laps:c.laps,best:c.best,fin:c.fin,prog:c.prog,dmg:c.dmg,tyre:c.tyre,tyreType:c.tyreType,pitTyre:c.pitTyre,pitOrigTyre:c.pitOrigTyre,pitOrigWear:c.pitOrigWear,tyreDone:c.tyreDone,lock:c.lock,svc:c.svc,tyreSvc:c.tyreSvc,fuel:c.fuel,stops:c.stops,cuts:c.cuts,wt:c.tyreType==='wet'}))}),draw:()=>draw(),hud:updateHud};
 })();
 </script>
 
