@@ -305,8 +305,15 @@ tr.me td{background:var(--panel-2);color:var(--flag)}
 td i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px;vertical-align:-1px}
 td i.tdot{width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
 .row{display:flex;gap:12px;flex-wrap:wrap}
-/* fastest laps panel */
-#lapsPanel{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
+/* fastest laps button & modal overlay */
+.laps-btn{display:inline-flex;align-items:center;gap:7px;border-color:rgba(244,198,61,.65);background:rgba(244,198,61,.09);color:var(--chalk);transition:border-color .12s,background .12s,color .12s}
+.laps-btn:hover{border-color:var(--flag);background:rgba(244,198,61,.18);color:#fff}
+.ico-watch{width:1.1em;height:1.1em;flex:none;color:var(--flag)}
+#lapsPanel{position:fixed;inset:0;border-radius:0;z-index:35;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+.pitcard.lapscard{width:min(920px,100%);max-height:calc(100dvh - 28px);overflow:hidden;gap:12px;box-sizing:border-box}
+.lapsmodalhead{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid var(--line);padding-bottom:8px}
+.lapsmodalhead h2{font-size:26px;font-weight:800;font-style:italic;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px}
+.lapbody{display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0;min-width:0}
 .laptabs{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
 .laptab{background:var(--asphalt);border:2px solid var(--line);border-radius:6px;padding:5px 11px;font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);white-space:nowrap;flex:none;transition:border-color .1s,background .1s,color .1s}
 .laptab:hover{border-color:var(--chalk);color:var(--chalk)}
@@ -319,6 +326,7 @@ td i.tdot{width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align
 .laptbl tr.clickrow:hover td{background:var(--panel-2)}
 #clearLapsBtn.warn-arm{border-color:var(--kerb);color:#fff;background:rgba(229,72,47,.25)}
 @media (max-width:640px){.laptabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.laptabs::-webkit-scrollbar{display:none}}
+@media (max-width:520px){.pitcard.lapscard{padding:12px}}
 /* share image modal */
 #shareModal{position:fixed;inset:0;border-radius:0;z-index:40;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
 .sharecard{width:min(740px,100%);gap:12px}
@@ -621,16 +629,7 @@ body.online #race .hud .sp #pauseBtn{display:none}
       <div class="simpeers" id="simPeers"></div>
     </div>
     <div class="group"><h2 class="label">Circuit</h2><div class="tracks" id="trackList"></div><noscript><p class="note">JavaScript is required to render the circuits and run the race simulation.</p></noscript><p class="note" id="champNote" hidden>Championship: click circuits to add or remove them from the season (highlighted ones are in). Rounds run in the order shown. With qualifying on, you run three timed laps alone on track before each race and the fastest lap sets the grid; with it off the grid is random. Points 25-18-15-12-10-8-6-4-2-1, plus 1 for the fastest lap of each race.</p></div>
-    <div class="row"><button class="ghost sm" id="lapsBoardBtn" aria-expanded="false">Fastest laps</button><button class="ghost sm" id="newTrackBtn">New track</button><button class="ghost sm" id="editTrackBtn">Edit</button><button class="ghost sm" id="delTrackBtn" hidden>Delete</button></div>
-    <div id="lapsPanel" class="panel" hidden>
-      <div class="laptabs" id="lapTabs" role="tablist" aria-label="Circuit fastest laps"></div>
-      <div class="laphead">
-        <div class="laptitle"><h3 id="lapTitle"></h3><p class="note" id="lapSub"></p></div>
-        <div class="row"><button type="button" class="cta sm" id="shareLapsBtn">Share fastest laps</button><button type="button" class="ghost sm" id="clearLapsBtn" hidden>Clear times</button></div>
-      </div>
-      <div class="tblwrap" id="lapTblWrap"><table class="laptbl"><thead id="lapHead"></thead><tbody id="lapBody"></tbody></table></div>
-      <p class="note" id="lapEmpty" hidden></p>
-    </div>
+    <div class="row"><button type="button" class="ghost sm laps-btn" id="lapsBoardBtn" aria-haspopup="dialog"><svg class="ico-watch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 2h5M10 2v2.3M15.1 5.1l1.4-1.4"/><circle cx="10" cy="11.4" r="6.6"/><path d="M10 11.4l2.8-2.6"/></svg>Fastest laps</button><button class="ghost sm" id="newTrackBtn">New track</button><button class="ghost sm" id="editTrackBtn">Edit</button><button class="ghost sm" id="delTrackBtn" hidden>Delete</button></div>
     <div class="group"><h2 class="label">Your team — you drive the plain car, your team-mate's has white wings and a white helmet</h2><div class="cars" id="carList"></div>
       <div class="row"><button class="ghost sm" id="editCarBtn">Edit team</button></div>
       <div id="carEd" class="panel" hidden>
@@ -761,9 +760,26 @@ body.online #race .hud .sp #pauseBtn{display:none}
     <h3 id="gpSubTitle" hidden></h3>
     <div class="tblwrap"><table id="resTable"><thead><tr><th>Pos</th><th>Driver</th><th>Team</th><th>Race</th><th>Best lap</th><th class="pts">Points</th></tr></thead><tbody id="resBody"></tbody></table></div>
     <div id="champBox" class="group" hidden><div id="calBox" class="group"><h3 id="calTitle"></h3><ol class="cal" id="calList"></ol></div><div id="sumBox" class="group" hidden><h3>Season summary</h3><p class="note">Finishing position at each Grand Prix. FL marks the fastest lap.</p><div class="tblwrap"><table class="sum"><thead id="sumHead"></thead><tbody id="sumBody"></tbody></table></div></div><h3 id="champTitle"></h3><div class="tblwrap"><table><thead><tr><th>Pos</th><th>Driver</th><th>Team</th><th>Points</th></tr></thead><tbody id="champBody"></tbody></table></div><h3>Teams</h3><div class="tblwrap"><table><thead><tr><th>Pos</th><th>Team</th><th>Drivers</th><th>Points</th></tr></thead><tbody id="teamBody"></tbody></table></div></div>
-    <div class="row"><button class="cta" id="againBtn">Race again</button><button class="ghost" id="shareResBtn">Share summary</button><button class="ghost" id="shareChampBtn" hidden>Share championship</button><button class="ghost" id="resLapsBtn">Fastest laps</button><button class="ghost" id="backBtn">Back to garage</button></div>
+    <div class="row"><button class="cta" id="againBtn">Race again</button><button class="ghost" id="shareResBtn">Share summary</button><button class="ghost" id="shareChampBtn" hidden>Share championship</button><button type="button" class="ghost laps-btn" id="resLapsBtn" aria-haspopup="dialog"><svg class="ico-watch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 2h5M10 2v2.3M15.1 5.1l1.4-1.4"/><circle cx="10" cy="11.4" r="6.6"/><path d="M10 11.4l2.8-2.6"/></svg>Fastest laps</button><button class="ghost" id="backBtn">Back to garage</button></div>
     <p class="note" id="shareMsg" hidden></p>
   </section>
+  <div id="lapsPanel" class="pitmodal" role="dialog" aria-modal="true" aria-labelledby="lapModalTitle" hidden>
+    <div class="pitcard lapscard">
+      <div class="lapsmodalhead">
+        <h2 id="lapModalTitle"><svg class="ico-watch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 2h5M10 2v2.3M15.1 5.1l1.4-1.4"/><circle cx="10" cy="11.4" r="6.6"/><path d="M10 11.4l2.8-2.6"/></svg>Fastest laps</h2>
+        <button type="button" class="ghost sm" id="closeLapsBtn">Close</button>
+      </div>
+      <div class="lapbody">
+        <div class="laptabs" id="lapTabs" role="tablist" aria-label="Circuit fastest laps"></div>
+        <div class="laphead">
+          <div class="laptitle"><h3 id="lapTitle"></h3><p class="note" id="lapSub"></p></div>
+          <div class="row"><button type="button" class="cta sm" id="shareLapsBtn">Share fastest laps</button><button type="button" class="ghost sm" id="clearLapsBtn" hidden>Clear times</button></div>
+        </div>
+        <div class="tblwrap" id="lapTblWrap"><table class="laptbl"><thead id="lapHead"></thead><tbody id="lapBody"></tbody></table></div>
+        <p class="note" id="lapEmpty" hidden></p>
+      </div>
+    </div>
+  </div>
   <div id="shareModal" class="pitmodal" role="dialog" aria-modal="true" aria-labelledby="shareTitle" hidden>
     <div class="pitcard sharecard">
       <div class="sharehead">
@@ -1243,16 +1259,25 @@ function renderLapsPanel(){
     return `<tr><td class="${i===0?'rk1':''}">${i+1}</td><td class="${i===0?'rk1':''}">${fmt(e.t)}</td><td>${gap}</td><td>${e.team?`<i style="background:${esc(e.color||'#9aa7b4')}"></i>${esc(e.team)}`:'–'}</td><td>${ty?`<i class="tdot" style="background:${ty.color}"></i>${ty.name}`:'–'}</td><td>${e.wx?esc(e.wx):'–'}</td><td>${esc(lapSessionLbl(e))}</td><td>${esc(fmtDate(e.ts))}</td></tr>`;
   }).join('');
 }
-function openGarageLaps(tid){
-  toGarage();
-  const k=BUILT.findIndex(t=>t.id===tid);
-  if(k>=0){sel.track=k;store.set('track',k);updateTracks();}
-  lapViewId=k>=0?tid:(BUILT[sel.track]||BUILT[0]).id;
+let lapsReturnFocus=null;
+function openLapsModal(tid){
+  const act=document.activeElement;
+  if(act&&act!==document.body&&!$('lapsPanel').contains(act))lapsReturnFocus=act;
+  if(tid==='all')lapViewId='all';
+  else if(tid&&BUILT.some(t=>t.id===tid))lapViewId=tid;
+  else lapViewId=(BUILT[sel.track]||BUILT[0]).id;
   $('lapsPanel').hidden=false;
-  $('lapsBoardBtn').setAttribute('aria-expanded','true');
   renderLapsPanel();
-  try{$('lapsPanel').scrollIntoView({behavior:'smooth',block:'nearest'});}catch(_){}
+  $('closeLapsBtn').focus();
 }
+function closeLapsModal(){
+  if($('lapsPanel').hidden)return;
+  $('lapsPanel').hidden=true;
+  clearLapArm=false;
+  const btn=lapsReturnFocus;lapsReturnFocus=null;
+  if(btn&&typeof btn.focus==='function'&&!btn.closest('[hidden]'))try{btn.focus();}catch(_){}
+}
+const openGarageLaps=openLapsModal;
 
 /* ---------- garage UI ---------- */
 function press(box,i){[...box.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
@@ -1352,11 +1377,9 @@ function buildGarage(){
   if('IntersectionObserver' in window){new IntersectionObserver(es=>{mobStartInView=es[0].isIntersecting;updateMobStartBar();},{threshold:.2}).observe($('startBtn'));}
   $('mobStartBtn').onclick=()=>$('startBtn').click();
   updateMobStartBar();
-  $('lapsBoardBtn').onclick=()=>{
-    const p=$('lapsPanel'),open=p.hidden;
-    p.hidden=!open;$('lapsBoardBtn').setAttribute('aria-expanded',open?'true':'false');
-    if(open){if(!lapViewId)lapViewId=(BUILT[sel.track]||BUILT[0]).id;renderLapsPanel();}
-  };
+  $('lapsBoardBtn').onclick=()=>openLapsModal((BUILT[sel.track]||BUILT[0]).id);
+  $('closeLapsBtn').onclick=closeLapsModal;
+  $('lapsPanel').addEventListener('click',e=>{if(e.target===$('lapsPanel'))closeLapsModal();});
   $('clearLapsBtn').onclick=()=>{
     if(lapViewId==='all')return;
     const T=BUILT.find(t=>t.id===lapViewId);if(!T)return;
@@ -1448,6 +1471,7 @@ function show(v){
   $('about').hidden=v!=='garage';
   document.body.classList.toggle('racing',v==='race');
   if(v!=='race'){$('pauseModal').hidden=true;if(!G||!G.online)document.body.classList.remove('online');}
+  if((v==='race'||v==='editor')&&!$('lapsPanel').hidden){$('lapsPanel').hidden=true;clearLapArm=false;}
   if(v==='garage')updateMobStartBar();else if($('mobStartBar')){$('mobStartBar').classList.remove('show');$('mobStartBar').setAttribute('aria-hidden','true');}
   syncWakeLock();
   scrollTo(0,0);
@@ -1928,7 +1952,7 @@ function finish(authOrder){
   if(!G.test&&!G.practice&&!G.quali)SESS.done++;
   track('race_finish',{mode:G.online?'multi':raceMode(G),track:trackId(T),car:m?m.spec.id:'spectator',diff:G.D.id,laps:G.laps,pos,won:pos===1?1:0,stops:m?m.stops:0,duration_s:Math.round(G.t),best_lap_s:m&&m.best!=null?+m.best.toFixed(2):null,round:CH?CH.round+1:0,online:G.online,humans:G.startHumans,is_host:G.isHost,...(G.online?{race_id:G.raceId,proto:PROTO}:{})});
   $('resLapsBtn').hidden=T.id==='test';
-  $('resLapsBtn').onclick=()=>openGarageLaps(T.id);
+  $('resLapsBtn').onclick=()=>openLapsModal(T.id);
   let title=m?(pos===1?'You win ':'You finish ')+`<span>${esc(pos===1?T.name:ORD[pos])}</span>`:`${esc(r[0]?r[0].name:'Winner')} wins <span>${esc(T.name)}</span>`;
   if(G.practice){
     const lapCount=m?m.laps:G.laps;
@@ -2469,7 +2493,9 @@ function openLapsShare(viewId){
 $('shareCloseBtn').onclick=closeShareModal;
 $('shareModal').addEventListener('click',e=>{if(e.target===$('shareModal'))closeShareModal();});
 addEventListener('keydown',e=>{
-  if(!$('shareModal').hidden&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeShareModal();}
+  if(e.code!=='Escape')return;
+  if(!$('shareModal').hidden){e.preventDefault();e.stopImmediatePropagation();closeShareModal();return;}
+  if(!$('lapsPanel').hidden){e.preventDefault();e.stopImmediatePropagation();closeLapsModal();}
 },true);
 
 /* ---------- drawing ---------- */
@@ -4461,7 +4487,7 @@ buildGarage();
 applyHash();
 addEventListener('hashchange',()=>{if($('race').hidden)applyHash();});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-window.__kgp={DIFFS,TYRES,FACTORY,CARS,BUILT:()=>BUILT,g:()=>G,ch:()=>CH,setCH:v=>{CH=v;},view:()=>view,ed:()=>ED,edOpen,OVAL,edRefresh,customs:()=>customs,start:startRace,startPractice,finish,sel,choosePitTyre,pickLivePitTyre,getTrackLaps,recordFastestLap,renderLapsPanel,openShareModal,closeShareModal,openLapsShare,audio:()=>A,mob:()=>mob,setCtrl:selectCtrlMode,setAutoGas,renderPad,tiltDebug:updateTiltFromUp,mp:()=>NET,netSummary:()=>NET?NET.summary():null,events:()=>trackLog.slice(),clearEvents:()=>{trackLog.length=0;},step:(n)=>{for(let i=0;i<n&&G.state!=='done'&&!G.pitPick;i++)step(1/120)},auto:v=>{autopilot=v},keys,state:()=>({t:G.t,state:G.state,online:G.online,livePit:G.livePit,pitPick:G.pitPick,pitStrip:G.pitStrip,pitMode:G.pitMode,firstFin:G.firstFin,wet:G.wet,rv:G.rv,wind:G.wind&&G.wind.s,rain:G.rain,quali:G.quali,practice:G.practice,cars:G.cars.map(c=>({id:c.id,name:c.name,n:c.name+(c.me?c.spec.id:''),me:c.me,human:c.human,owned:c.owned,x:c.x,y:c.y,laps:c.laps,best:c.best,fin:c.fin,prog:c.prog,dmg:c.dmg,tyre:c.tyre,tyreType:c.tyreType,pitTyre:c.pitTyre,pitOrigTyre:c.pitOrigTyre,pitOrigWear:c.pitOrigWear,tyreDone:c.tyreDone,lock:c.lock,svc:c.svc,tyreSvc:c.tyreSvc,fuel:c.fuel,stops:c.stops,cuts:c.cuts,wt:c.tyreType==='wet'}))}),draw:()=>draw(),hud:updateHud};
+window.__kgp={DIFFS,TYRES,FACTORY,CARS,BUILT:()=>BUILT,g:()=>G,ch:()=>CH,setCH:v=>{CH=v;},view:()=>view,ed:()=>ED,edOpen,OVAL,edRefresh,customs:()=>customs,start:startRace,startPractice,finish,sel,choosePitTyre,pickLivePitTyre,getTrackLaps,recordFastestLap,renderLapsPanel,openLapsModal,closeLapsModal,openShareModal,closeShareModal,openLapsShare,audio:()=>A,mob:()=>mob,setCtrl:selectCtrlMode,setAutoGas,renderPad,tiltDebug:updateTiltFromUp,mp:()=>NET,netSummary:()=>NET?NET.summary():null,events:()=>trackLog.slice(),clearEvents:()=>{trackLog.length=0;},step:(n)=>{for(let i=0;i<n&&G.state!=='done'&&!G.pitPick;i++)step(1/120)},auto:v=>{autopilot=v},keys,state:()=>({t:G.t,state:G.state,online:G.online,livePit:G.livePit,pitPick:G.pitPick,pitStrip:G.pitStrip,pitMode:G.pitMode,firstFin:G.firstFin,wet:G.wet,rv:G.rv,wind:G.wind&&G.wind.s,rain:G.rain,quali:G.quali,practice:G.practice,cars:G.cars.map(c=>({id:c.id,name:c.name,n:c.name+(c.me?c.spec.id:''),me:c.me,human:c.human,owned:c.owned,x:c.x,y:c.y,laps:c.laps,best:c.best,fin:c.fin,prog:c.prog,dmg:c.dmg,tyre:c.tyre,tyreType:c.tyreType,pitTyre:c.pitTyre,pitOrigTyre:c.pitOrigTyre,pitOrigWear:c.pitOrigWear,tyreDone:c.tyreDone,lock:c.lock,svc:c.svc,tyreSvc:c.tyreSvc,fuel:c.fuel,stops:c.stops,cuts:c.cuts,wt:c.tyreType==='wet'}))}),draw:()=>draw(),hud:updateHud};
 })();
 </script>
 
